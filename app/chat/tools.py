@@ -9,8 +9,8 @@ from app.models import Inventory, Medicine
 from app.routers.medicines import _ordering, _search_filter
 from app.services import inventory_to_out, medicine_to_out
 
-SEARCH_LIMIT = 6
-AVAILABILITY_LIMIT = 12
+SEARCH_LIMIT = 5
+AVAILABILITY_LIMIT = 6
 
 TOOLS = [
     {
