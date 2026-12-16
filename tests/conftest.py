@@ -11,12 +11,14 @@ import pytest  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
 from app import database  # noqa: E402
+from app.ratelimit import login_limiter  # noqa: E402
 from app.main import app, ensure_admin  # noqa: E402
 from app.models import Base  # noqa: E402
 
 
 @pytest.fixture()
 def client():
+    login_limiter.reset()
     Base.metadata.drop_all(bind=database.engine)
     Base.metadata.create_all(bind=database.engine)
     ensure_admin()

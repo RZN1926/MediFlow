@@ -49,7 +49,13 @@ async def lifespan(_: FastAPI):
     yield
 
 
+_is_prod = get_settings().environment == "production"
+
 app = FastAPI(
+    # В production Swagger и схема API закрыты (в разработке доступны на /docs)
+    docs_url=None if _is_prod else "/docs",
+    redoc_url=None if _is_prod else "/redoc",
+    openapi_url=None if _is_prod else "/openapi.json",
     title="Medicine Access API",
     version="1.0.0",
     description=(

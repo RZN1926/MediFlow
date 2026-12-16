@@ -12,6 +12,7 @@ import RequestPage from './pages/RequestPage'
 import Students from './pages/Students'
 import AdminLayout, { RequireAdmin } from './pages/admin/AdminLayout'
 import Login from './pages/admin/Login'
+import { ADMIN_SEGMENT } from './lib/adminPath'
 
 // Админка грузится отдельным чанком — пациентам она не нужна
 const AdminRequests = lazy(() => import('./pages/admin/AdminRequests'))
@@ -35,9 +36,9 @@ export default function App() {
           <Route path="*" element={<NotFound />} />
         </Route>
 
-        <Route path="admin/login" element={<Login />} />
+        <Route path={`${ADMIN_SEGMENT}/login`} element={<Login />} />
         <Route
-          path="admin"
+          path={ADMIN_SEGMENT}
           element={
             <RequireAdmin>
               <AdminLayout />

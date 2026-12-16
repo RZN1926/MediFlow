@@ -279,3 +279,36 @@ def test_student_application(client, admin_headers):
 
 def test_regions(client):
     assert "Бишкек" in client.get("/api/regions").json()
+
+
+def test_login_rate_limit(client):
+    bad = {"email": "admin@test.kg", "password": "wrong"}
+    for _ in range(5):
+        assert client.post("/api/auth/login", json=bad).status_code == 401
+    blocked = client.post("/api/auth/login", json=bad)
+    assert blocked.status_code == 429
+    assert int(blocked.headers["Retry-After"]) > 0
+    # даже верный пароль не проходит, пока действует блокировка
+    good = {"email": "admin@test.kg", "password": "admin-pass-123"}
+    assert client.post("/api/auth/login", json=good).status_code == 429
+    # другой аккаунт с того же IP тоже блокируется по IP
+    assert client.post("/api/auth/login", json={"email": "x@test.kg", "password": "x"}).status_code == 429
+
+
+def test_successful_login_resets_email_counter(client):
+    # разные IP, чтобы проверять именно счётчик по email
+    def post(payload, n):
+        return client.post("/api/auth/login", json=payload, headers={"X-Real-IP": f"10.0.0.{n}"})
+
+    bad = {"email": "admin@test.kg", "password": "wrong"}
+    good = {"email": "admin@test.kg", "password": "admin-pass-123"}
+    for n in range(4):
+        assert post(bad, n).status_code == 401
+    assert post(good, 10).status_code == 200
+    for n in range(20, 24):
+        assert post(bad, n).status_code == 401
+
+
+def test_admin_endpoints_require_token(client):
+    assert client.get("/api/admin/requests").status_code == 401
+    assert client.post("/api/admin/import/availability").status_code in (401, 403)

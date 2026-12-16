@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
+import { adminPath } from '../lib/adminPath'
 import { useRevealOnScroll } from '../lib/useReveal'
 import { ArrowIcon, buttonClass, Container, cx } from './ui'
 
@@ -92,9 +93,11 @@ function Header() {
             ))}
           </nav>
           <div className="hidden items-center gap-2 lg:flex">
-            <Link to="/admin" className="rounded-full px-4 py-2 text-sm font-semibold text-white/60 transition hover:text-white">
-              {user ? 'Админ-панель' : 'Вход'}
-            </Link>
+            {user && (
+              <Link to={adminPath()} className="rounded-full px-4 py-2 text-sm font-semibold text-white/60 transition hover:text-white">
+                Админ-панель
+              </Link>
+            )}
             <Link to="/request" className={buttonClass('accent', 'md')}>
               Запросить лекарство
               <ArrowIcon />
@@ -131,9 +134,11 @@ function Header() {
                 <ArrowIcon className="h-4 w-4 opacity-50" />
               </NavLink>
             ))}
-            <NavLink to="/admin" className="mt-1 block rounded-2xl px-4 py-3.5 text-sm font-semibold text-white/50">
-              {user ? 'Админ-панель' : 'Вход для администратора'}
-            </NavLink>
+            {user && (
+              <NavLink to={adminPath()} className="mt-1 block rounded-2xl px-4 py-3.5 text-sm font-semibold text-white/50">
+                Админ-панель
+              </NavLink>
+            )}
           </nav>
         )}
       </Container>
@@ -181,11 +186,6 @@ function Footer() {
             <ul className="mt-4 space-y-2.5 text-sm text-white/70">
               <li>info@mediflow.kg (демо)</li>
               <li>Бишкек, Кыргызстан</li>
-              <li>
-                <Link to="/admin" className="transition hover:text-lime-glow">
-                  Вход для администратора
-                </Link>
-              </li>
             </ul>
           </div>
         </div>

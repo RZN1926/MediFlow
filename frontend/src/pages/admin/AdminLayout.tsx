@@ -2,13 +2,15 @@ import { NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-route
 import { useAuth } from '../../auth/AuthContext'
 import { Logo } from '../../components/Layout'
 import { Container, cx, Loading } from '../../components/ui'
+import { adminPath } from '../../lib/adminPath'
+import { useNoIndex } from '../../lib/useNoIndex'
 
 const TABS = [
-  { to: '/admin/requests', label: 'Запросы' },
-  { to: '/admin/medicines', label: 'Лекарства' },
-  { to: '/admin/pharmacies', label: 'Аптеки' },
-  { to: '/admin/availability', label: 'Наличие' },
-  { to: '/admin/students', label: 'Студ. заявки' },
+  { to: adminPath('requests'), label: 'Запросы' },
+  { to: adminPath('medicines'), label: 'Лекарства' },
+  { to: adminPath('pharmacies'), label: 'Аптеки' },
+  { to: adminPath('availability'), label: 'Наличие' },
+  { to: adminPath('students'), label: 'Студ. заявки' },
 ]
 
 /** Пускает только авторизованного администратора (AC-07). */
@@ -16,11 +18,12 @@ export function RequireAdmin({ children }: { children: React.ReactNode }) {
   const { user, checking } = useAuth()
   const location = useLocation()
   if (checking) return <Loading label="Проверяем доступ…" />
-  if (!user) return <Navigate to="/admin/login" replace state={{ from: location.pathname }} />
+  if (!user) return <Navigate to={adminPath('login')} replace state={{ from: location.pathname }} />
   return <>{children}</>
 }
 
 export default function AdminLayout() {
+  useNoIndex()
   const { user, logout } = useAuth()
   const navigate = useNavigate()
 
@@ -43,7 +46,7 @@ export default function AdminLayout() {
             <button
               onClick={() => {
                 logout()
-                navigate('/admin/login')
+                navigate(adminPath('login'))
               }}
               className="rounded-full px-3 py-1.5 font-semibold text-rose-300 transition hover:bg-rose-500/15"
             >

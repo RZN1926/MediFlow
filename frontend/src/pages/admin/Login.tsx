@@ -4,14 +4,17 @@ import { toApiError } from '../../api/client'
 import { useAuth } from '../../auth/AuthContext'
 import { Logo } from '../../components/Layout'
 import { Alert, ArrowIcon, Aurora, Button, Field, inputClass } from '../../components/ui'
+import { adminPath } from '../../lib/adminPath'
 import { useDocumentTitle } from '../../lib/useAsync'
+import { useNoIndex } from '../../lib/useNoIndex'
 
 export default function Login() {
   useDocumentTitle('Вход администратора')
+  useNoIndex()
   const { user, login } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
-  const from = (location.state as { from?: string } | null)?.from ?? '/admin/requests'
+  const from = (location.state as { from?: string } | null)?.from ?? adminPath('requests')
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
