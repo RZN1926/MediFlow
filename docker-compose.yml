@@ -28,7 +28,11 @@ services:
 
   # Фронтенд: nginx раздаёт сборку React и проксирует /api на сервис api
   web:
-    build: ./frontend
+    build:
+      context: ./frontend
+      args:
+        # Путь админки: задайте VITE_ADMIN_PATH в .env рядом с docker-compose.yml (по умолчанию admin)
+        VITE_ADMIN_PATH: ${VITE_ADMIN_PATH:-admin}
     depends_on:
       - api
     ports:

@@ -7,6 +7,9 @@ COPY . .
 # Пусто = запросы идут на тот же домен (/api), их проксирует nginx
 ARG VITE_API_URL=
 ENV VITE_API_URL=$VITE_API_URL
+# Путь админки (по умолчанию admin). Нестандартный путь не защита, а способ не светить вход
+ARG VITE_ADMIN_PATH=admin
+ENV VITE_ADMIN_PATH=$VITE_ADMIN_PATH
 RUN npm run build
 
 # Раздача статики + прокси /api на бэкенд

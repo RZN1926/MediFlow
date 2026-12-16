@@ -16,6 +16,10 @@ class Settings(BaseSettings):
     availability_stale_days: int = 7
     cors_origins: str = "http://localhost:5173,http://localhost:3000"
 
+    # Ограничение неудачных попыток входа: не более N за окно (секунды)
+    login_max_attempts: int = 5
+    login_window_seconds: int = 900
+
     admin_email: str = "admin@example.com"
     admin_password: str = "change-me-admin"
     admin_full_name: str = "Administrator"

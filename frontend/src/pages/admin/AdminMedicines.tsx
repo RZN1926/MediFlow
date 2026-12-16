@@ -5,6 +5,7 @@ import { toApiError } from '../../api/client'
 import type { Medicine, MedicineInput } from '../../api/types'
 import { MedicineAvailabilitySummary } from '../../components/MedicineCard'
 import { Alert, Button, buttonClass, DemoBadge, EmptyState, ErrorState, Field, inputClass, Loading, PageHeader } from '../../components/ui'
+import { adminPath } from '../../lib/adminPath'
 import { useAsync, useDocumentTitle } from '../../lib/useAsync'
 import { Card, Checkbox, Modal, orNull, Toast } from './shared'
 
@@ -206,7 +207,7 @@ export default function AdminMedicines() {
                     <button onClick={() => setEditing(m)} className="font-medium text-brand-700 hover:underline">
                       Изменить
                     </button>
-                    <Link to={`/admin/availability?medicine_id=${m.id}`} className={`${buttonClass('ghost', 'sm')} ml-1`}>
+                    <Link to={`${adminPath('availability')}?medicine_id=${m.id}`} className={`${buttonClass('ghost', 'sm')} ml-1`}>
                       Наличие
                     </Link>
                   </td>
