@@ -109,7 +109,7 @@ export default function Pharmacies() {
                         {p.region}, {p.address}
                       </p>
                       {p.phone && <p className="mt-1 text-sm text-ink-600/75">Тел.: {p.phone}</p>}
-                      {!coords && <p className="mt-1 text-xs text-ink-600/40">Координаты не указаны — на карте не показана</p>}
+                      {!coords && <p className="mt-1 text-xs text-ink-600/80">Координаты не указаны — на карте не показана</p>}
                     </button>
                   </li>
                 )

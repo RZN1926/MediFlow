@@ -130,7 +130,7 @@ export default function AdminRequests() {
           {/* Таблица для широких экранов */}
           <Card className="hidden overflow-x-auto md:block">
             <table className="min-w-full text-sm">
-              <thead className="bg-ink-900/[0.03] text-left text-xs uppercase tracking-wide text-ink-600/55">
+              <thead className="bg-ink-900/[0.03] text-left text-xs uppercase tracking-wide text-ink-600/80">
                 <tr>
                   <th className="px-4 py-3">№</th>
                   <th className="px-4 py-3">Препарат</th>
@@ -145,7 +145,7 @@ export default function AdminRequests() {
               <tbody className="divide-y divide-ink-900/[0.05]">
                 {list.data.items.map((r) => (
                   <tr key={r.id} className="align-top hover:bg-ink-900/[0.03]">
-                    <td className="px-4 py-3 text-ink-600/55">{r.id}</td>
+                    <td className="px-4 py-3 text-ink-600/80">{r.id}</td>
                     <td className="px-4 py-3">
                       <span className="font-medium text-ink-900">{r.medicine_name}</span>
                       {r.medicine_id ? (
@@ -153,9 +153,9 @@ export default function AdminRequests() {
                           в каталоге
                         </Link>
                       ) : (
-                        <span className="ml-2 text-xs text-ink-600/40">нет в каталоге</span>
+                        <span className="ml-2 text-xs text-ink-600/80">нет в каталоге</span>
                       )}
-                      {r.comment && <p className="mt-1 line-clamp-1 max-w-xs text-xs text-ink-600/55">💬 {r.comment}</p>}
+                      {r.comment && <p className="mt-1 line-clamp-1 max-w-xs text-xs text-ink-600/80">💬 {r.comment}</p>}
                     </td>
                     <td className="px-4 py-3">{r.requested_quantity}</td>
                     <td className="px-4 py-3">{r.region}</td>
@@ -186,7 +186,7 @@ export default function AdminRequests() {
                 <Card className="p-4">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <p className="text-xs text-ink-600/55">
+                      <p className="text-xs text-ink-600/80">
                         №{r.id} · {formatDateTime(r.created_at)}
                       </p>
                       <p className="font-semibold text-ink-900">{r.medicine_name}</p>
@@ -199,7 +199,7 @@ export default function AdminRequests() {
                       {r.contact_phone}
                     </a>
                   </p>
-                  {r.comment && <p className="mt-1 text-sm text-ink-600/55">💬 {r.comment}</p>}
+                  {r.comment && <p className="mt-1 text-sm text-ink-600/80">💬 {r.comment}</p>}
                   <div className="mt-3">
                     <StatusSelect r={r} busy={busyId === r.id} onChange={(s) => changeStatus(r, s)} />
                   </div>
@@ -227,25 +227,25 @@ export default function AdminRequests() {
       <Modal title={opened ? `Запрос №${opened.id}` : ''} open={!!opened} onClose={() => setOpened(null)}>
         {opened && (
           <dl className="grid grid-cols-3 gap-3 text-sm">
-            <dt className="text-ink-600/55">Препарат</dt>
+            <dt className="text-ink-600/80">Препарат</dt>
             <dd className="col-span-2 font-medium">{opened.medicine_name}</dd>
-            <dt className="text-ink-600/55">Количество</dt>
+            <dt className="text-ink-600/80">Количество</dt>
             <dd className="col-span-2">{opened.requested_quantity}</dd>
-            <dt className="text-ink-600/55">Регион</dt>
+            <dt className="text-ink-600/80">Регион</dt>
             <dd className="col-span-2">{opened.region}</dd>
-            <dt className="text-ink-600/55">Телефон</dt>
+            <dt className="text-ink-600/80">Телефон</dt>
             <dd className="col-span-2">
               <a href={`tel:${opened.contact_phone}`} className="text-brand-700 hover:underline">
                 {opened.contact_phone}
               </a>
             </dd>
-            <dt className="text-ink-600/55">Комментарий</dt>
+            <dt className="text-ink-600/80">Комментарий</dt>
             <dd className="col-span-2 whitespace-pre-line">{opened.comment || '—'}</dd>
-            <dt className="text-ink-600/55">Создан</dt>
+            <dt className="text-ink-600/80">Создан</dt>
             <dd className="col-span-2">{formatDateTime(opened.created_at)}</dd>
-            <dt className="text-ink-600/55">Обновлён</dt>
+            <dt className="text-ink-600/80">Обновлён</dt>
             <dd className="col-span-2">{formatDateTime(opened.updated_at)}</dd>
-            <dt className="text-ink-600/55">Статус</dt>
+            <dt className="text-ink-600/80">Статус</dt>
             <dd className="col-span-2">
               <StatusSelect r={opened} busy={busyId === opened.id} onChange={(s) => changeStatus(opened, s)} />
             </dd>

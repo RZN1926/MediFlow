@@ -8,7 +8,7 @@ export default function LazyPharmacyMap(props: ComponentProps<typeof PharmacyMap
   return (
     <Suspense
       fallback={
-        <div className={`flex items-center justify-center bg-ink-900/5 text-ink-600/60 animate-pulse ${props.className ?? 'h-[420px]'}`}>
+        <div className={`flex items-center justify-center bg-ink-900/5 text-ink-600/80 animate-pulse ${props.className ?? 'h-[420px]'}`}>
           <Spinner />
           <span className="ml-2">Загружаем карту…</span>
         </div>

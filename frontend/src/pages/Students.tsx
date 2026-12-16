@@ -110,7 +110,7 @@ export default function Students() {
               </span>
               <div>
                 <h2 className="font-display text-lg font-semibold text-ink-900">{d.title}</h2>
-                <p className="mt-1 text-sm leading-relaxed text-ink-600/70">{d.text}</p>
+                <p className="mt-1 text-sm leading-relaxed text-ink-600/80">{d.text}</p>
               </div>
             </div>
           ))}

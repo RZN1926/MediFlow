@@ -121,7 +121,7 @@ function PharmacyForm({ initial, regions, onSaved, onCancel }: { initial: Pharma
           <input id="p-longitude" inputMode="decimal" value={f.longitude} onChange={(e) => set('longitude', e.target.value)} className={inputClass(!!errors.longitude)} />
         </Field>
       </div>
-      <p className="text-xs text-ink-600/55">Без координат аптека не отображается на карте. Координаты можно скопировать из OpenStreetMap или 2ГИС.</p>
+      <p className="text-xs text-ink-600/80">Без координат аптека не отображается на карте. Координаты можно скопировать из OpenStreetMap или 2ГИС.</p>
       <div className="flex flex-col gap-3 sm:flex-row sm:gap-8">
         <Checkbox id="p-verified" label="Аптека проверена" checked={f.verified} onChange={(v) => set('verified', v)} />
         <Checkbox id="p-is_demo" label="Демонстрационная запись" hint="Будет показана с пометкой ДЕМО" checked={f.is_demo} onChange={(v) => set('is_demo', v)} />
@@ -166,7 +166,7 @@ export default function AdminPharmacies() {
       {list.data && list.data.length > 0 && (
         <Card className="overflow-x-auto">
           <table className="min-w-full text-sm">
-            <thead className="bg-ink-900/[0.03] text-left text-xs uppercase tracking-wide text-ink-600/55">
+            <thead className="bg-ink-900/[0.03] text-left text-xs uppercase tracking-wide text-ink-600/80">
               <tr>
                 <th className="px-4 py-3">Аптека</th>
                 <th className="hidden px-4 py-3 sm:table-cell">Регион / адрес</th>
@@ -183,7 +183,7 @@ export default function AdminPharmacies() {
                       <span className="font-medium text-ink-900">{p.name}</span>
                       {p.is_demo && <DemoBadge />}
                     </div>
-                    <p className="text-xs text-ink-600/55 sm:hidden">
+                    <p className="text-xs text-ink-600/80 sm:hidden">
                       {p.region}, {p.address}
                     </p>
                   </td>

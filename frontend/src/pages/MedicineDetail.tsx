@@ -41,7 +41,7 @@ function AvailabilityRow({ a, selected, onSelect }: { a: Availability; selected:
               <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700">✓ проверенная</span>
             )}
           </div>
-          <p className="mt-1 text-sm text-ink-600/70">
+          <p className="mt-1 text-sm text-ink-600/80">
             {a.pharmacy.region}, {a.pharmacy.address}
           </p>
           {a.pharmacy.phone && (
@@ -58,16 +58,16 @@ function AvailabilityRow({ a, selected, onSelect }: { a: Availability; selected:
           ) : (
             <AvailabilityBadge status={a.effective_status} />
           )}
-          <p className="text-xs text-ink-600/55">
+          <p className="text-xs text-ink-600/80">
             Проверено: {formatDateTime(a.last_verified_at)} ({formatRelative(a.last_verified_at)})
           </p>
           {a.is_stale && (
-            <p className="text-xs text-ink-600/55">
+            <p className="text-xs text-ink-600/80">
               Последняя запись: «{AVAILABILITY_LABEL[a.availability_status]}», старше {STALE_DAYS} дн.
             </p>
           )}
           {!a.is_stale && a.effective_status === 'in_stock' && a.quantity != null && (
-            <p className="text-xs text-ink-600/55">Количество: {a.quantity} уп.</p>
+            <p className="text-xs text-ink-600/80">Количество: {a.quantity} уп.</p>
           )}
         </div>
       </div>
@@ -158,7 +158,7 @@ export default function MedicineDetail() {
                   ['Дозировка', m.strength],
                 ].map(([k, v]) => (
                   <div key={k} className="rounded-3xl glass-dark p-4">
-                    <dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-white/45">{k}</dt>
+                    <dt className="text-[11px] font-bold uppercase tracking-[0.14em] text-white/65">{k}</dt>
                     <dd className="mt-1.5 truncate font-semibold text-white" title={v ?? undefined}>
                       {v || '—'}
                     </dd>
@@ -178,7 +178,7 @@ export default function MedicineDetail() {
                 <Link to={requestLink} className={cx(buttonClass('primary', 'lg'), 'mt-5 w-full')}>
                   Запросить этот препарат <ArrowIcon />
                 </Link>
-                <p className="mt-4 text-xs leading-relaxed text-ink-600/55">
+                <p className="mt-4 text-xs leading-relaxed text-ink-600/80">
                   Наличие подтверждается аптекой. Записи старше {STALE_DAYS} дн. помечаются «Требует повторной проверки» и не
                   считаются наличием.
                 </p>
@@ -193,16 +193,16 @@ export default function MedicineDetail() {
           <div className="reveal mb-16 grid gap-5 lg:grid-cols-3">
             {m.description && (
               <div className={cx('rounded-4xl border border-ink-900/[0.06] bg-white p-7', m.registration_status && m.source_note ? 'lg:col-span-2' : 'lg:col-span-3')}>
-                <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-ink-600/50">Описание</h2>
+                <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-ink-600/80">Описание</h2>
                 <p className="mt-3 whitespace-pre-line leading-relaxed text-ink-800">{m.description}</p>
               </div>
             )}
             {/* Статус регистрации — только при наличии проверенного источника */}
             {m.registration_status && m.source_note && (
               <div className="rounded-4xl border border-ink-900/[0.06] bg-white p-7">
-                <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-ink-600/50">Статус регистрации</h2>
+                <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-ink-600/80">Статус регистрации</h2>
                 <p className="mt-3 font-display text-lg font-semibold text-ink-900">{m.registration_status}</p>
-                <p className="mt-2 text-xs text-ink-600/55">Источник: {m.source_note}</p>
+                <p className="mt-2 text-xs text-ink-600/80">Источник: {m.source_note}</p>
               </div>
             )}
           </div>

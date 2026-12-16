@@ -51,7 +51,7 @@ export default function Login() {
         <form onSubmit={onSubmit} noValidate className="space-y-5 rounded-5xl bg-white p-8 shadow-[0_40px_120px_-30px_rgb(0_0_0/0.6)] sm:p-10">
           <div>
             <h1 className="font-display text-2xl font-semibold text-ink-900">С возвращением</h1>
-            <p className="mt-1 text-sm text-ink-600/60">Вход для администратора MediFlow</p>
+            <p className="mt-1 text-sm text-ink-600/80">Вход для администратора MediFlow</p>
           </div>
           {error && <Alert tone="error">{error}</Alert>}
           <Field label="Email" htmlFor="l-email" required>
@@ -78,7 +78,7 @@ export default function Login() {
             Войти <ArrowIcon />
           </Button>
         </form>
-        <p className="mt-6 text-center text-xs text-white/45">Доступ только для уполномоченных администраторов.</p>
+        <p className="mt-6 text-center text-xs text-white/65">Доступ только для уполномоченных администраторов.</p>
       </div>
     </div>
   )

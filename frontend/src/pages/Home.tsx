@@ -53,7 +53,7 @@ function Stat({ value, label, suffix }: { value: number | undefined; label: stri
         {value === undefined ? '—' : n}
         {suffix && <span className="text-brand-300">{suffix}</span>}
       </p>
-      <p className="mt-1 text-sm text-white/55">{label}</p>
+      <p className="mt-1 text-sm text-white/65">{label}</p>
     </div>
   )
 }
@@ -85,7 +85,7 @@ function LivePreview({ m }: { m: Medicine | undefined }) {
               <CapsuleIcon seed={m.id} className="h-14 w-14 shrink-0" />
               <div className="min-w-0">
                 <p className="truncate font-display text-lg font-semibold">{m.name}</p>
-                <p className="truncate text-sm text-ink-600/60">{medicineSubtitle(m)}</p>
+                <p className="truncate text-sm text-ink-600/80">{medicineSubtitle(m)}</p>
               </div>
             </div>
             <div className="mt-5">
@@ -104,7 +104,7 @@ function LivePreview({ m }: { m: Medicine | undefined }) {
 
         <div className="mt-3 grid grid-cols-2 gap-3">
           <div className="rounded-3xl bg-white/[0.06] p-4">
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-white/45">Обновление</p>
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-white/65">Обновление</p>
             <p className="mt-1 font-display text-lg font-semibold text-white">≤ 7 дней</p>
           </div>
           <div className="rounded-3xl bg-lime-glow p-4 text-ink-900">
@@ -211,7 +211,7 @@ export default function Home() {
                 <SearchBar size="lg" dark />
               </div>
               <div className="mt-5 flex flex-wrap items-center gap-2 text-sm">
-                <span className="text-white/45">Часто ищут:</span>
+                <span className="text-white/65">Часто ищут:</span>
                 {POPULAR.map((q) => (
                   <Link
                     key={q}
@@ -258,7 +258,7 @@ export default function Home() {
           <div className="reveal max-w-2xl">
             <Eyebrow>Как это работает</Eyebrow>
             <h2 id="how" className="mt-5 font-display text-3xl font-semibold leading-tight text-ink-900 sm:text-5xl">
-              Три шага от вопроса <span className="text-brand-600">до аптеки</span>
+              Три шага от вопроса <span className="text-brand-700">до аптеки</span>
             </h2>
           </div>
 
@@ -281,7 +281,7 @@ export default function Home() {
                   >
                     <CapsuleIcon seed={m.id} className="h-8 w-8" />
                     <span className="font-semibold">{m.name}</span>
-                    <span className={cx('ml-auto hidden truncate text-xs sm:block', i === 0 ? 'text-ink-600/60' : 'text-white/40')}>
+                    <span className={cx('ml-auto hidden truncate text-xs sm:block', i === 0 ? 'text-ink-600/80' : 'text-white/65')}>
                       {m.active_ingredient}
                     </span>
                   </div>
@@ -292,7 +292,7 @@ export default function Home() {
             <SpotlightCard className="reveal rounded-5xl border border-ink-900/5 bg-white p-8 md:col-span-2" style={{ '--d': '120ms' } as CSSProperties}>
               <span className="font-display text-5xl font-bold text-brand-100">02</span>
               <h3 className="mt-3 font-display text-xl font-semibold text-ink-900">Проверьте наличие</h3>
-              <p className="mt-2 text-sm leading-relaxed text-ink-600/70">
+              <p className="mt-2 text-sm leading-relaxed text-ink-600/80">
                 Аптеки, регион, адрес и дата последнего подтверждения. Устаревшие данные мы честно помечаем.
               </p>
               <div className="mt-5 flex flex-wrap gap-2">
@@ -302,12 +302,12 @@ export default function Home() {
             </SpotlightCard>
 
             <SpotlightCard
-              className="reveal rounded-5xl bg-gradient-to-br from-brand-500 to-brand-700 p-8 text-white md:col-span-2"
+              className="reveal rounded-5xl bg-gradient-to-br from-brand-700 to-brand-900 p-8 text-white md:col-span-2"
               style={{ '--d': '220ms' } as CSSProperties}
             >
               <span className="font-display text-5xl font-bold text-white/20">03</span>
               <h3 className="mt-3 font-display text-xl font-semibold">Не нашли — оставьте запрос</h3>
-              <p className="mt-2 text-sm leading-relaxed text-white/75">
+              <p className="mt-2 text-sm leading-relaxed text-white/90">
                 Название, количество, регион и телефон. Диагноз и документы не нужны.
               </p>
               <Link to="/request" className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-lime-glow">
@@ -341,7 +341,7 @@ export default function Home() {
                 ))}
               </div>
             )}
-            {popular.error && <p className="py-8 text-ink-600/60">Каталог временно недоступен.</p>}
+            {popular.error && <p className="py-8 text-ink-600/80">Каталог временно недоступен.</p>}
             {popular.data && (
               <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 {popular.data.items.map((m, i) => (
@@ -418,13 +418,13 @@ export default function Home() {
                   className="reveal rounded-4xl border border-ink-900/5 bg-white p-6 transition hover:-translate-y-1 hover:shadow-[0_30px_60px_-30px_rgb(4_17_15/0.3)]"
                   style={{ '--d': `${i * 90}ms` } as CSSProperties}
                 >
-                  <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-50 text-brand-600">
+                  <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-50 text-brand-700">
                     <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d={f.icon} />
                     </svg>
                   </span>
                   <h3 className="mt-4 font-display text-lg font-semibold text-ink-900">{f.t}</h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-ink-600/70">{f.d}</p>
+                  <p className="mt-1.5 text-sm leading-relaxed text-ink-600/80">{f.d}</p>
                 </div>
               ))}
             </div>

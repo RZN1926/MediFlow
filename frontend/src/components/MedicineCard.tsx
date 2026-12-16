@@ -12,7 +12,7 @@ export function MedicineAvailabilitySummary({ m }: { m: Medicine }) {
     return (
       <div className="flex flex-wrap items-center gap-2">
         <AvailabilityBadge status="in_stock" label={`Есть в ${pluralPharmacies(m.pharmacies_in_stock)}`} />
-        <span className="text-xs text-ink-600/55">проверено {formatDate(m.last_verified_at)}</span>
+        <span className="text-xs text-ink-600/80">проверено {formatDate(m.last_verified_at)}</span>
       </div>
     )
   }
