@@ -29,7 +29,7 @@ export function Modal({ title, open, onClose, children }: { title: string; open:
       >
         <div className="mb-4 flex items-center justify-between">
           <h2 className="font-display text-xl font-semibold text-ink-900">{title}</h2>
-          <button onClick={onClose} className="rounded-full p-2 text-ink-600/60 transition hover:bg-ink-900/5" aria-label="Закрыть">
+          <button onClick={onClose} className="rounded-full p-2 text-ink-600/80 transition hover:bg-ink-900/5" aria-label="Закрыть">
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
               <path d="M6 6l12 12M18 6L6 18" />
             </svg>
@@ -66,7 +66,7 @@ export function Checkbox({ id, label, checked, onChange, hint }: { id: string; l
       <input id={id} type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-0.5 h-4 w-4 accent-brand-600" />
       <span>
         {label}
-        {hint && <span className="block text-xs text-ink-600/55">{hint}</span>}
+        {hint && <span className="block text-xs text-ink-600/80">{hint}</span>}
       </span>
     </label>
   )

@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { adminPath } from '../lib/adminPath'
 import ChatWidget from './ChatWidget'
+import ThemeToggle from './ThemeToggle'
 import { useRevealOnScroll } from '../lib/useReveal'
 import { ArrowIcon, buttonClass, Container, cx } from './ui'
 
@@ -39,7 +40,7 @@ export function Logo({ dark = true }: { dark?: boolean }) {
     <Link to="/" className="group flex items-center gap-2.5" aria-label="MediFlow — на главную">
       <LogoMark className="h-9 w-9 transition-transform duration-500 group-hover:rotate-[20deg]" />
       <span className={cx('font-display text-lg font-semibold tracking-tight', dark ? 'text-white' : 'text-ink-900')}>
-        Medi<span className={dark ? 'text-brand-300' : 'text-brand-600'}>Flow</span>
+        Medi<span className={dark ? 'text-brand-300' : 'text-brand-700'}>Flow</span>
       </span>
     </Link>
   )
@@ -99,11 +100,13 @@ function Header() {
                 Админ-панель
               </Link>
             )}
+            <ThemeToggle />
             <Link to="/request" className={buttonClass('accent', 'md')}>
               Запросить лекарство
               <ArrowIcon />
             </Link>
           </div>
+          <ThemeToggle className="ml-auto lg:hidden" />
           <button
             className="flex h-12 w-12 items-center justify-center rounded-full text-white glass-dark lg:hidden"
             onClick={() => setOpen((v) => !v)}
@@ -136,7 +139,7 @@ function Header() {
               </NavLink>
             ))}
             {user && (
-              <NavLink to={adminPath()} className="mt-1 block rounded-2xl px-4 py-3.5 text-sm font-semibold text-white/50">
+              <NavLink to={adminPath()} className="mt-1 block rounded-2xl px-4 py-3.5 text-sm font-semibold text-white/65">
                 Админ-панель
               </NavLink>
             )}
@@ -164,14 +167,14 @@ function Footer() {
         <div className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
           <div className="lg:col-span-2">
             <Logo />
-            <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/55">
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/65">
               Информационный сервис поиска лекарств и отправки запросов в Кыргызстане. Не является аптекой, не продаёт
               препараты, не назначает лечение. Наличие подтверждается только аптекой. Перед приёмом лекарств
               проконсультируйтесь с врачом.
             </p>
           </div>
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-white/40">Разделы</p>
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-white/65">Разделы</p>
             <ul className="mt-4 space-y-2.5 text-sm">
               {[...NAV, { to: '/request', label: 'Запрос лекарства' }].map((n) => (
                 <li key={n.to}>
@@ -183,7 +186,7 @@ function Footer() {
             </ul>
           </div>
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-white/40">Контакты</p>
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-white/65">Контакты</p>
             <ul className="mt-4 space-y-2.5 text-sm text-white/70">
               <li>info@mediflow.kg (демо)</li>
               <li>Бишкек, Кыргызстан</li>
@@ -196,7 +199,7 @@ function Footer() {
           MediFlow
         </p>
       </div>
-      <div className="relative border-t border-white/10 py-5 text-center text-xs text-white/40">
+      <div className="relative border-t border-white/10 py-5 text-center text-xs text-white/65">
         © {new Date().getFullYear()} MediFlow · Учебный MVP-проект
       </div>
     </footer>

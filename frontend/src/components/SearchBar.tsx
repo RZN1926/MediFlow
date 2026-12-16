@@ -102,7 +102,7 @@ export default function SearchBar({ initial = '', size = 'md', dark, onSubmit, a
         </label>
         <div className="relative flex-1">
           <svg
-            className={cx('pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink-600/50', size === 'lg' ? 'h-5 w-5' : 'h-4 w-4')}
+            className={cx('pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-ink-600/80', size === 'lg' ? 'h-5 w-5' : 'h-4 w-4')}
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -133,7 +133,7 @@ export default function SearchBar({ initial = '', size = 'md', dark, onSubmit, a
             aria-activedescendant={active >= 0 ? `${listId}-opt-${active}` : undefined}
             maxLength={100}
             className={cx(
-              'block w-full rounded-full border-0 bg-transparent font-medium text-ink-900 placeholder:font-normal placeholder:text-ink-600/40 focus:outline-none focus:ring-0',
+              'block w-full rounded-full border-0 bg-transparent font-medium text-ink-900 placeholder:font-normal placeholder:text-ink-600/75 focus:outline-none focus:ring-0',
               size === 'lg' ? 'py-3.5 pl-12 pr-3 text-base sm:text-lg' : 'py-2 pl-10 pr-2 text-sm',
             )}
           />
@@ -174,7 +174,7 @@ export default function SearchBar({ initial = '', size = 'md', dark, onSubmit, a
             >
               <span className="min-w-0">
                 <span className="block truncate font-semibold text-ink-900">{m.name}</span>
-                <span className="block truncate text-xs text-ink-600/60">{medicineSubtitle(m)}</span>
+                <span className="block truncate text-xs text-ink-600/80">{medicineSubtitle(m)}</span>
               </span>
               {m.is_demo && <DemoBadge />}
             </li>

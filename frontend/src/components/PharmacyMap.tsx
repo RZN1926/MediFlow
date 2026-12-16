@@ -82,7 +82,7 @@ export default function PharmacyMap({ pharmacies, selectedId, onSelect, extra, c
                     ДЕМО: вымышленная аптека, препараты здесь не продаются
                   </p>
                 ) : (
-                  !p.verified && <p className="text-xs text-ink-600/55">Аптека ещё не прошла проверку</p>
+                  !p.verified && <p className="text-xs text-ink-600/80">Аптека ещё не прошла проверку</p>
                 )}
               </div>
             </Popup>

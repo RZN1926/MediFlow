@@ -65,7 +65,7 @@ export function Spinner({ className = 'h-6 w-6' }: { className?: string }) {
 
 export function Loading({ label = 'Загрузка…' }: { label?: string }) {
   return (
-    <div role="status" className="flex items-center justify-center gap-3 py-16 text-ink-600/70">
+    <div role="status" className="flex items-center justify-center gap-3 py-16 text-ink-600/80">
       <Spinner className="h-6 w-6 text-brand-500" />
       <span className="font-medium">{label}</span>
     </div>
@@ -93,7 +93,7 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
 export function EmptyState({ title, children, icon }: { title: string; children?: ReactNode; icon?: ReactNode }) {
   return (
     <div className="relative overflow-hidden rounded-4xl border border-dashed border-ink-900/15 bg-white px-6 py-14 text-center">
-      <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-50 text-brand-600">
+      <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-50 text-brand-700">
         {icon ?? (
           <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
             <circle cx="11" cy="11" r="7" />
@@ -183,7 +183,7 @@ export function Pill({ children, tone = 'slate' }: { children: ReactNode; tone?:
 // ---------- Формы ----------
 export const inputClass = (invalid?: boolean) =>
   cx(
-    'block w-full rounded-2xl border bg-white px-4 py-3 text-ink-900 placeholder:text-ink-600/40 transition',
+    'block w-full rounded-2xl border bg-white px-4 py-3 text-ink-900 placeholder:text-ink-600/75 transition',
     'focus:outline-none focus:ring-4',
     invalid
       ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-100'
@@ -209,7 +209,7 @@ export function Field({
     <div>
       <label htmlFor={htmlFor} className="mb-2 block text-sm font-semibold text-ink-800">
         {label}
-        {required ? <span className="text-rose-500"> *</span> : <span className="font-normal text-ink-600/50"> · необязательно</span>}
+        {required ? <span className="text-rose-500"> *</span> : <span className="font-normal text-ink-600/80"> · необязательно</span>}
       </label>
       {children}
       {error ? (
@@ -220,7 +220,7 @@ export function Field({
           {error}
         </p>
       ) : (
-        hint && <p className="mt-2 text-sm text-ink-600/60">{hint}</p>
+        hint && <p className="mt-2 text-sm text-ink-600/80">{hint}</p>
       )}
     </div>
   )
@@ -296,7 +296,7 @@ export function PageHeader({ title, subtitle, children }: { title: string; subti
     <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div>
         <h1 className="font-display text-2xl font-semibold text-ink-900 sm:text-3xl">{title}</h1>
-        {subtitle && <p className="mt-1 text-ink-600/70">{subtitle}</p>}
+        {subtitle && <p className="mt-1 text-ink-600/80">{subtitle}</p>}
       </div>
       {children}
     </div>
@@ -305,7 +305,7 @@ export function PageHeader({ title, subtitle, children }: { title: string; subti
 
 export function Breadcrumbs({ items, dark }: { items: { label: string; to?: string }[]; dark?: boolean }) {
   return (
-    <nav aria-label="Навигация" className={cx('mb-5 text-sm', dark ? 'text-white/50' : 'text-ink-600/60')}>
+    <nav aria-label="Навигация" className={cx('mb-5 text-sm', dark ? 'text-white/65' : 'text-ink-600/80')}>
       <ol className="flex flex-wrap items-center gap-1.5">
         {items.map((it, i) => (
           <li key={i} className="flex items-center gap-1.5">

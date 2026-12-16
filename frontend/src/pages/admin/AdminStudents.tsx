@@ -74,11 +74,11 @@ export default function AdminStudents() {
                       {a.email}
                     </a>
                   </div>
-                  <span className="text-xs text-ink-600/55">№{a.id}</span>
+                  <span className="text-xs text-ink-600/80">№{a.id}</span>
                 </div>
                 <p className="mt-3 whitespace-pre-line text-sm text-ink-700">{a.interest_area}</p>
                 <div className="mt-4 flex items-center justify-between gap-3">
-                  <span className="text-xs text-ink-600/55">{formatDateTime(a.created_at)}</span>
+                  <span className="text-xs text-ink-600/80">{formatDateTime(a.created_at)}</span>
                   <select
                     aria-label={`Статус заявки №${a.id}`}
                     value={a.status}

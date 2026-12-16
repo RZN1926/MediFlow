@@ -129,19 +129,19 @@ export default function RequestPage() {
           </p>
           <dl className="mx-auto mt-8 grid max-w-md grid-cols-3 gap-3 text-left">
             <div className="rounded-3xl bg-white/[0.06] p-4">
-              <dt className="text-[11px] font-bold uppercase tracking-wider text-white/45">Номер</dt>
+              <dt className="text-[11px] font-bold uppercase tracking-wider text-white/65">Номер</dt>
               <dd className="mt-1 font-display text-xl font-semibold text-lime-glow">№ {created.id}</dd>
             </div>
             <div className="rounded-3xl bg-white/[0.06] p-4">
-              <dt className="text-[11px] font-bold uppercase tracking-wider text-white/45">Статус</dt>
+              <dt className="text-[11px] font-bold uppercase tracking-wider text-white/65">Статус</dt>
               <dd className="mt-1 font-semibold">Новый</dd>
             </div>
             <div className="rounded-3xl bg-white/[0.06] p-4">
-              <dt className="text-[11px] font-bold uppercase tracking-wider text-white/45">Отправлен</dt>
+              <dt className="text-[11px] font-bold uppercase tracking-wider text-white/65">Отправлен</dt>
               <dd className="mt-1 text-sm font-semibold">{formatDateTime(created.created_at)}</dd>
             </div>
           </dl>
-          <p className="mt-8 text-xs text-white/45">
+          <p className="mt-8 text-xs text-white/65">
             MediFlow — информационный сервис и не гарантирует наличие препарата без подтверждения аптеки.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
@@ -224,7 +224,7 @@ export default function RequestPage() {
               />
               {showSuggest && suggestions.length > 0 && (
                 <ul className="absolute left-0 right-0 top-full z-20 mt-2 animate-pop overflow-hidden rounded-3xl border border-ink-900/5 bg-white p-2 shadow-[0_30px_80px_-20px_rgb(4_17_15/0.45)]">
-                  <li className="px-3 pt-2 text-xs text-ink-600/55">Найдено в каталоге:</li>
+                  <li className="px-3 pt-2 text-xs text-ink-600/80">Найдено в каталоге:</li>
                   {suggestions.map((m) => (
                     <li key={m.id}>
                       <button
@@ -239,7 +239,7 @@ export default function RequestPage() {
                       >
                         <span>
                           <span className="block font-medium text-ink-900">{m.name}</span>
-                          <span className="block text-xs text-ink-600/55">{medicineSubtitle(m)}</span>
+                          <span className="block text-xs text-ink-600/80">{medicineSubtitle(m)}</span>
                         </span>
                         {m.is_demo && <DemoBadge />}
                       </button>
@@ -318,7 +318,7 @@ export default function RequestPage() {
             className={inputClass(!!errors.comment)}
             placeholder="Не указывайте диагноз и медицинские сведения"
           />
-          <p className="mt-1 text-right text-xs text-ink-600/40">
+          <p className="mt-1 text-right text-xs text-ink-600/80">
             {form.comment.length}/{COMMENT_MAX}
           </p>
         </Field>

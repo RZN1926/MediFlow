@@ -35,7 +35,7 @@ export default function About() {
         <div className="reveal grid gap-10 lg:grid-cols-[1fr_1.4fr] lg:items-center">
           <Eyebrow>Миссия</Eyebrow>
           <p className="font-display text-2xl font-semibold leading-snug text-ink-900 sm:text-3xl">
-            Помочь пациентам и их близким <span className="text-brand-600">быстро находить</span> информацию о доступности
+            Помочь пациентам и их близким <span className="text-brand-700">быстро находить</span> информацию о доступности
             нужных лекарств — и отправлять запрос, если препарат не найден.
           </p>
         </div>
@@ -52,7 +52,7 @@ export default function About() {
               >
                 <span className="font-display text-5xl font-bold text-brand-100 transition group-hover:text-lime-glow">{p.n}</span>
                 <h3 className="mt-6 font-display text-xl font-semibold">{p.t}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-ink-600/70 transition group-hover:text-white/60">{p.d}</p>
+                <p className="mt-2 text-sm leading-relaxed text-ink-600/80 transition group-hover:text-white/60">{p.d}</p>
               </div>
             ))}
           </div>

@@ -178,7 +178,7 @@ export default function AdminMedicines() {
       {rows.length > 0 && (
         <Card className="overflow-x-auto">
           <table className="min-w-full text-sm">
-            <thead className="bg-ink-900/[0.03] text-left text-xs uppercase tracking-wide text-ink-600/55">
+            <thead className="bg-ink-900/[0.03] text-left text-xs uppercase tracking-wide text-ink-600/80">
               <tr>
                 <th className="px-4 py-3">Название</th>
                 <th className="hidden px-4 py-3 sm:table-cell">Вещество</th>

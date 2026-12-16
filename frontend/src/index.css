@@ -199,3 +199,108 @@ body {
     transform: none;
   }
 }
+
+/* ============================================================
+   Тёмная тема: включается классом .dark на <html>
+   ============================================================ */
+.dark body {
+  background-color: #050f0d;
+  color: #e8f4f0;
+}
+.dark ::selection {
+  background: var(--color-brand-500);
+  color: #fff;
+}
+
+/* поверхности */
+.dark .bg-white { background-color: var(--color-ink-800); }
+.dark .bg-\[\#f4f7f5\] { background-color: #050f0d; }
+.dark .bg-ink-900 { background-color: var(--color-ink-700); }
+.dark .bg-ink-900\/5 { background-color: rgb(255 255 255 / 0.06); }
+.dark .bg-brand-50 { background-color: rgb(16 185 132 / 0.14); }
+.dark .bg-brand-100 { background-color: rgb(16 185 132 / 0.2); }
+.dark .bg-emerald-50 { background-color: rgb(16 185 132 / 0.14); }
+.dark .bg-amber-50 { background-color: rgb(245 158 11 / 0.12); }
+.dark .bg-amber-100 { background-color: rgb(245 158 11 / 0.18); }
+.dark .bg-red-50,
+.dark .bg-rose-50 { background-color: rgb(244 63 94 / 0.12); }
+.dark .glass-light {
+  background: rgb(12 38 34 / 0.75);
+  border-color: rgb(255 255 255 / 0.1);
+}
+.dark .bg-grid-light {
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.04) 1px, transparent 1px);
+}
+
+/* текст */
+.dark .text-ink-900 { color: #eef7f4; }
+.dark .text-ink-800 { color: #dcece7; }
+.dark .text-ink-700 { color: #c9dfd8; }
+.dark .text-ink-600\/80 { color: rgb(205 228 221 / 0.82); }
+.dark .text-ink-600\/75 { color: rgb(205 228 221 / 0.78); }
+.dark .text-ink-600\/60 { color: rgb(205 228 221 / 0.62); }
+.dark .text-ink-600 { color: rgb(205 228 221 / 0.85); }
+.dark .text-brand-700,
+.dark .text-brand-600 { color: var(--color-brand-300); }
+.dark .text-brand-800,
+.dark .text-brand-900 { color: var(--color-brand-200); }
+.dark .text-amber-900,
+.dark .text-amber-950,
+.dark .text-amber-700 { color: #fde68a; }
+.dark .text-rose-600,
+.dark .text-rose-500,
+.dark .text-rose-800,
+.dark .text-rose-900 { color: #fda4af; }
+.dark .text-emerald-700,
+.dark .text-emerald-800 { color: var(--color-brand-300); }
+.dark .placeholder\:text-ink-600\/75::placeholder { color: rgb(205 228 221 / 0.55); }
+.dark input::placeholder,
+.dark textarea::placeholder { color: rgb(205 228 221 / 0.55); }
+
+/* на акцентных заливках текст остаётся тёмным */
+.dark .bg-lime-glow,
+.dark .bg-lime-glow .text-ink-900,
+.dark .bg-lime-glow .text-brand-700,
+.dark .bg-amber-300,
+.dark .bg-amber-300 .text-amber-950,
+.dark .bg-brand-300,
+.dark .bg-brand-400,
+.dark .bg-brand-300 .text-ink-900,
+.dark .bg-brand-400 .text-ink-900 {
+  color: #071a17;
+}
+.dark .from-lime-glow .text-ink-900,
+.dark .from-lime-glow .text-ink-800,
+.dark .from-lime-glow .text-ink-700,
+.dark .from-lime-glow .text-ink-600\/80,
+.dark .from-lime-glow .text-ink-600\/75 { color: #071a17; }
+.dark .bg-white.text-ink-900 { color: #eef7f4; }
+.dark .hover\:text-ink-900:hover { color: #071a17; }
+.dark .hover\:bg-lime-glow:hover.hover\:text-ink-900:hover { color: #071a17; }
+
+/* границы и кольца */
+.dark .border-ink-900\/5,
+.dark .border-ink-900\/10,
+.dark .border-ink-900\/15 { border-color: rgb(255 255 255 / 0.1); }
+.dark .ring-ink-900\/10,
+.dark .ring-ink-900\/12,
+.dark .ring-ink-900\/15 { --tw-ring-color: rgb(255 255 255 / 0.12); }
+.dark .divide-ink-900\/5 > :not(:last-child),
+.dark .divide-ink-900\/10 > :not(:last-child) { border-color: rgb(255 255 255 / 0.08); }
+.dark .border-brand-200,
+.dark .border-brand-100 { border-color: rgb(52 211 159 / 0.3); }
+.dark .ring-brand-100,
+.dark .ring-brand-200 { --tw-ring-color: rgb(52 211 159 / 0.3); }
+.dark .ring-amber-200 { --tw-ring-color: rgb(245 158 11 / 0.35); }
+
+/* карта */
+.dark .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) saturate(0.45) brightness(0.92) contrast(0.9);
+}
+.dark .leaflet-popup-content-wrapper,
+.dark .leaflet-popup-tip {
+  background: var(--color-ink-800);
+  color: #eef7f4;
+}

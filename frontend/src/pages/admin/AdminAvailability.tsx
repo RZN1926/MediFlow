@@ -149,7 +149,7 @@ export default function AdminAvailability() {
                           <p className="text-sm text-ink-600/75">
                             {r.pharmacy.region}, {r.pharmacy.address}
                           </p>
-                          <p className="mt-1 text-xs text-ink-600/55">
+                          <p className="mt-1 text-xs text-ink-600/80">
                             Подтверждено: {formatDateTime(r.last_verified_at)}
                             {r.quantity != null && ` · кол-во: ${r.quantity}`}
                           </p>
@@ -177,7 +177,7 @@ export default function AdminAvailability() {
           <div className="lg:col-span-2">
             <Card className="p-5 lg:sticky lg:top-6">
               <h2 className="text-lg font-semibold text-ink-900">Добавить / обновить запись</h2>
-              <p className="mt-1 text-sm text-ink-600/55">Если запись для этой аптеки уже есть — она будет обновлена.</p>
+              <p className="mt-1 text-sm text-ink-600/80">Если запись для этой аптеки уже есть — она будет обновлена.</p>
               <form onSubmit={onSubmit} noValidate className="mt-4 space-y-4">
                 {error && <Alert tone="error">{error}</Alert>}
                 {pharmacies.error && <Alert tone="error">Не удалось загрузить аптеки: {pharmacies.error.message}</Alert>}
