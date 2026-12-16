@@ -26,5 +26,13 @@ services:
     ports:
       - "8000:8000"
 
+  # Фронтенд: nginx раздаёт сборку React и проксирует /api на сервис api
+  web:
+    build: ./frontend
+    depends_on:
+      - api
+    ports:
+      - "3000:80"
+
 volumes:
   pgdata:
