@@ -1,4 +1,6 @@
-"""Демо-данные. Запуск: python -m app.seed [--reset]
+"""Демо-данные. Запуск: python -m app.seed [--reset | --purge]
+
+--reset пересоздаёт демо-данные, --purge только удаляет их. Реальные данные и запросы пациентов не затрагиваются.
 
 ВСЕ записи помечены is_demo=True: аптеки вымышленные, наличие — не реальное.
 Фронтенд обязан показывать плашку «Демонстрационные данные».
@@ -6,11 +8,11 @@
 import sys
 from datetime import timedelta
 
-from sqlalchemy import delete
+from sqlalchemy import delete, or_, select
 
 from app.database import SessionLocal, engine
 from app.main import ensure_admin
-from app.models import Base, Inventory, Medicine, MedicineRequest, Pharmacy, utcnow
+from app.models import Base, Inventory, Medicine, Pharmacy, utcnow
 
 NOTE = "Демонстрационные данные для хакатона. Не является реальной информацией о наличии."
 
@@ -54,16 +56,29 @@ INVENTORY = [
 ]
 
 
-def run(reset: bool = False) -> None:
+def purge_demo(db) -> dict[str, int]:  # noqa: ANN001
+    """Удаляет ТОЛЬКО демо-данные (is_demo) и наличие, связанное с ними. Реальные записи и запросы не трогает."""
+    demo_meds = select(Medicine.id).where(Medicine.is_demo.is_(True))
+    demo_pharms = select(Pharmacy.id).where(Pharmacy.is_demo.is_(True))
+    inv = db.execute(
+        delete(Inventory).where(or_(Inventory.medicine_id.in_(demo_meds), Inventory.pharmacy_id.in_(demo_pharms)))
+    ).rowcount
+    pharms = db.execute(delete(Pharmacy).where(Pharmacy.is_demo.is_(True))).rowcount
+    meds = db.execute(delete(Medicine).where(Medicine.is_demo.is_(True))).rowcount
+    db.commit()
+    return {"medicines": meds, "pharmacies": pharms, "inventory": inv}
+
+
+def run(reset: bool = False, purge: bool = False) -> None:
     Base.metadata.create_all(bind=engine)
     ensure_admin()
+    if purge:
+        with SessionLocal() as db:
+            print("Удалено демо-данных:", purge_demo(db))
+        return
     with SessionLocal() as db:
         if reset:
-            db.execute(delete(MedicineRequest))
-            db.execute(delete(Inventory))
-            db.execute(delete(Pharmacy).where(Pharmacy.is_demo.is_(True)))
-            db.execute(delete(Medicine).where(Medicine.is_demo.is_(True)))
-            db.commit()
+            purge_demo(db)
         elif db.query(Medicine).filter(Medicine.is_demo.is_(True)).first():
             print("Демо-данные уже есть. Используйте --reset, чтобы пересоздать.")
             return
@@ -87,6 +102,7 @@ def run(reset: bool = False) -> None:
                     availability_status=status,
                     quantity=qty,
                     last_verified_at=now - timedelta(days=days),
+                    source="демо-данные",
                 )
             )
         db.commit()
@@ -94,4 +110,4 @@ def run(reset: bool = False) -> None:
 
 
 if __name__ == "__main__":
-    run(reset="--reset" in sys.argv)
+    run(reset="--reset" in sys.argv, purge="--purge" in sys.argv)

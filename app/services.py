@@ -29,6 +29,7 @@ def inventory_to_out(inv: Inventory, stale_days: int) -> AvailabilityOut:
         effective_status=eff,
         is_stale=stale,
         last_verified_at=inv.last_verified_at,
+        source=inv.source,
     )
 
 

@@ -66,8 +66,12 @@ class Medicine(Base):
     strength: Mapped[str | None] = mapped_column(String(100))
     description: Mapped[str | None] = mapped_column(Text)
     # заполняется только при наличии проверенного источника (см. source_note)
+    manufacturer: Mapped[str | None] = mapped_column(String(300))
+    registration_number: Mapped[str | None] = mapped_column(String(100), index=True)
     registration_status: Mapped[str | None] = mapped_column(String(100))
     source_note: Mapped[str | None] = mapped_column(Text)
+    # ключ дедупликации для импорта из реестра (sha1); у ручных записей NULL
+    registry_key: Mapped[str | None] = mapped_column(String(40), unique=True)
     is_demo: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow, onupdate=utcnow)
@@ -84,7 +88,7 @@ class Pharmacy(Base):
     name: Mapped[str] = mapped_column(String(200))
     region: Mapped[str] = mapped_column(String(100), index=True)
     address: Mapped[str] = mapped_column(String(300))
-    phone: Mapped[str | None] = mapped_column(String(32))
+    phone: Mapped[str | None] = mapped_column(String(200))
     latitude: Mapped[float | None] = mapped_column(Float)
     longitude: Mapped[float | None] = mapped_column(Float)
     verified: Mapped[bool] = mapped_column(Boolean, default=False)
@@ -106,6 +110,8 @@ class Inventory(Base):
     quantity: Mapped[int | None] = mapped_column(Integer)
     availability_status: Mapped[str] = mapped_column(String(20), default=AvailabilityStatus.unknown.value)
     last_verified_at: Mapped[datetime] = mapped_column(UTCDateTime, default=utcnow)
+    # кто и как подтвердил: «звонок», «визит», «фид аптеки», «ручной ввод»
+    source: Mapped[str | None] = mapped_column(String(200))
     updated_by: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
 
     medicine: Mapped[Medicine] = relationship(back_populates="inventory")

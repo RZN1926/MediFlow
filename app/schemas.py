@@ -22,6 +22,13 @@ def normalize_phone(value: str) -> str:
     return ("+" if value.startswith("+") else "") + digits
 
 
+def normalize_phones(value: str) -> str:
+    parts = [p for p in re.split(r"[/;,]", value) if p.strip()]
+    if not parts:
+        raise ValueError("Телефон не указан")
+    return " / ".join(normalize_phone(p) for p in parts)
+
+
 def _clean(value: str) -> str:
     return " ".join(value.split())
 
@@ -62,6 +69,8 @@ class MedicineBase(BaseModel):
     active_ingredient: str | None = Field(default=None, max_length=200)
     dosage_form: str | None = Field(default=None, max_length=100)
     strength: str | None = Field(default=None, max_length=100)
+    manufacturer: str | None = Field(default=None, max_length=300)
+    registration_number: str | None = Field(default=None, max_length=100)
     description: str | None = Field(default=None, max_length=5000)
     registration_status: str | None = Field(
         default=None,
@@ -92,6 +101,8 @@ class MedicineUpdate(BaseModel):
     active_ingredient: str | None = Field(default=None, max_length=200)
     dosage_form: str | None = Field(default=None, max_length=100)
     strength: str | None = Field(default=None, max_length=100)
+    manufacturer: str | None = Field(default=None, max_length=300)
+    registration_number: str | None = Field(default=None, max_length=100)
     description: str | None = Field(default=None, max_length=5000)
     registration_status: str | None = Field(default=None, max_length=100)
     source_note: str | None = Field(default=None, max_length=2000)
@@ -104,6 +115,8 @@ class MedicineOut(ORMModel):
     active_ingredient: str | None
     dosage_form: str | None
     strength: str | None
+    manufacturer: str | None
+    registration_number: str | None
     description: str | None
     registration_status: str | None
     source_note: str | None
@@ -120,7 +133,7 @@ class PharmacyBase(BaseModel):
     name: str = Field(min_length=1, max_length=200)
     region: str = Field(min_length=1, max_length=100)
     address: str = Field(min_length=1, max_length=300)
-    phone: str | None = Field(default=None, max_length=32)
+    phone: str | None = Field(default=None, max_length=200)
     latitude: float | None = Field(default=None, ge=-90, le=90)
     longitude: float | None = Field(default=None, ge=-180, le=180)
     verified: bool = False
@@ -134,7 +147,7 @@ class PharmacyBase(BaseModel):
     @field_validator("phone")
     @classmethod
     def _phone(cls, v: str | None) -> str | None:
-        return normalize_phone(v) if v else None
+        return normalize_phones(v) if v else None
 
     @model_validator(mode="after")
     def _coords_together(self):
@@ -151,7 +164,7 @@ class PharmacyUpdate(BaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=200)
     region: str | None = Field(default=None, min_length=1, max_length=100)
     address: str | None = Field(default=None, min_length=1, max_length=300)
-    phone: str | None = Field(default=None, max_length=32)
+    phone: str | None = Field(default=None, max_length=200)
     latitude: float | None = Field(default=None, ge=-90, le=90)
     longitude: float | None = Field(default=None, ge=-180, le=180)
     verified: bool | None = None
@@ -160,7 +173,7 @@ class PharmacyUpdate(BaseModel):
     @field_validator("phone")
     @classmethod
     def _phone(cls, v: str | None) -> str | None:
-        return normalize_phone(v) if v else None
+        return normalize_phones(v) if v else None
 
 
 class PharmacyOut(ORMModel):
@@ -187,6 +200,7 @@ class AvailabilityOut(BaseModel):
     )
     is_stale: bool = Field(description="True — информацию нужно перепроверить")
     last_verified_at: datetime
+    source: str | None = Field(default=None, description="Как подтверждено: звонок, визит, фид аптеки…")
 
 
 class AvailabilityUpsert(BaseModel):
@@ -195,6 +209,7 @@ class AvailabilityUpsert(BaseModel):
     availability_status: AvailabilityStatus
     quantity: int | None = Field(default=None, ge=0, le=1_000_000)
     last_verified_at: datetime | None = Field(default=None, description="По умолчанию — текущее время")
+    source: str | None = Field(default=None, max_length=200, description="Как подтверждено: звонок, визит, фид…")
 
     @field_validator("last_verified_at")
     @classmethod

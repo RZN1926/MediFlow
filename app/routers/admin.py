@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from fastapi import APIRouter, Depends, File, HTTPException, Query, Response, UploadFile
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
@@ -6,6 +6,7 @@ from app.config import get_settings
 from app.database import get_db
 from app.deps import require_admin
 from app.enums import ApplicationStatus, RequestStatus
+from app.importers import inventory_csv
 from app.models import Inventory, Medicine, MedicineRequest, Pharmacy, StudentApplication, User, utcnow
 from app.schemas import (
     ApplicationStatusUpdate,
@@ -150,6 +151,7 @@ def upsert_availability(
     inv.availability_status = data.availability_status.value
     inv.quantity = data.quantity
     inv.last_verified_at = data.last_verified_at or utcnow()
+    inv.source = data.source or "ручной ввод (админка)"
     inv.updated_by = admin.id
     db.commit()
     inv = db.scalar(select(Inventory).where(Inventory.id == inv.id).options(selectinload(Inventory.pharmacy)))
@@ -189,3 +191,44 @@ def update_application_status(application_id: int, data: ApplicationStatusUpdate
     db.commit()
     db.refresh(app_)
     return app_
+
+
+# ---------- Импорт из CSV ----------
+MAX_CSV_BYTES = 2 * 1024 * 1024
+
+
+async def _read_csv(file: UploadFile) -> str:
+    raw = await file.read(MAX_CSV_BYTES + 1)
+    if len(raw) > MAX_CSV_BYTES:
+        raise HTTPException(413, "Файл больше 2 МБ")
+    try:
+        return raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        raise HTTPException(422, "Файл должен быть в кодировке UTF-8 (в Excel: «CSV UTF-8»)") from None
+
+
+@router.post(
+    "/import/pharmacies",
+    summary="Импорт аптек из CSV (по умолчанию dry_run=true — только проверка)",
+)
+async def import_pharmacies_csv(
+    file: UploadFile = File(...),
+    dry_run: bool = Query(default=True, description="true — проверить, не записывая; false — записать"),
+    db: Session = Depends(get_db),
+):
+    report = inventory_csv.import_pharmacies(db, await _read_csv(file), dry_run=dry_run)
+    return {"dry_run": dry_run, **report.as_dict()}
+
+
+@router.post(
+    "/import/availability",
+    summary="Импорт наличия из CSV (по умолчанию dry_run=true — только проверка)",
+)
+async def import_availability_csv(
+    file: UploadFile = File(...),
+    dry_run: bool = Query(default=True, description="true — проверить, не записывая; false — записать"),
+    db: Session = Depends(get_db),
+    admin: User = Depends(require_admin),
+):
+    report = inventory_csv.import_availability(db, await _read_csv(file), dry_run=dry_run, user_id=admin.id)
+    return {"dry_run": dry_run, **report.as_dict()}
