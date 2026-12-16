@@ -2,7 +2,7 @@ from functools import lru_cache
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 from sqlalchemy.orm import Session
 
 from app.chat.llm import AnthropicClient, LLMClient, LLMError, OpenAIClient
@@ -16,9 +16,20 @@ router = APIRouter(prefix="/api/chat", tags=["Чат-бот"])
 HISTORY_LIMIT = 10
 
 
+USER_MAX_CHARS = 1000
+ASSISTANT_MAX_CHARS = 8000
+ASSISTANT_HISTORY_CHARS = 1500
+
+
 class ChatMessage(BaseModel):
     role: Literal["user", "assistant"]
-    content: str = Field(min_length=1, max_length=1000)
+    content: str = Field(min_length=1, max_length=ASSISTANT_MAX_CHARS)
+
+    @model_validator(mode="after")
+    def _user_limit(self):
+        if self.role == "user" and len(self.content) > USER_MAX_CHARS:
+            raise ValueError(f"Сообщение пользователя длиннее {USER_MAX_CHARS} символов")
+        return self
 
 
 class ChatRequest(BaseModel):
@@ -86,7 +97,10 @@ def chat(
             headers={"Retry-After": str(wait)},
         )
 
-    history = [m.model_dump() for m in data.messages][-HISTORY_LIMIT:]
+    history = [
+        {"role": m.role, "content": m.content[:ASSISTANT_HISTORY_CHARS] if m.role == "assistant" else m.content}
+        for m in data.messages
+    ][-HISTORY_LIMIT:]
     while history and history[0]["role"] != "user":
         history.pop(0)
 
