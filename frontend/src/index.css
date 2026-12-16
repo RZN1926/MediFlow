@@ -1,0 +1,201 @@
+@import "@fontsource-variable/manrope";
+@import "@fontsource-variable/unbounded";
+@import "tailwindcss";
+
+/* ============================================================
+   MediFlow design system
+   Тёмный «ink» + изумрудный бренд + лаймовый акцент.
+   ============================================================ */
+@theme {
+  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-display: "Unbounded Variable", "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --color-ink-950: #04110f;
+  --color-ink-900: #071a17;
+  --color-ink-800: #0c2622;
+  --color-ink-700: #12352f;
+  --color-ink-600: #1b4a42;
+
+  --color-brand-50: #ecfdf6;
+  --color-brand-100: #d1fae8;
+  --color-brand-200: #a6f4d4;
+  --color-brand-300: #6ee7bd;
+  --color-brand-400: #34d39f;
+  --color-brand-500: #10b984;
+  --color-brand-600: #059669;
+  --color-brand-700: #047857;
+  --color-brand-800: #065f46;
+  --color-brand-900: #064e3b;
+
+  --color-lime-glow: #d4ff5a;
+  --color-sky-glow: #5eead4;
+
+  --radius-4xl: 2rem;
+  --radius-5xl: 2.5rem;
+
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-float-slow: float 11s ease-in-out infinite;
+  --animate-aurora: aurora 18s ease-in-out infinite alternate;
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-ping-soft: ping-soft 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+  --animate-shine: shine 3.5s ease-in-out infinite;
+  --animate-pop: pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); }
+    50% { transform: translateY(-18px) rotate(calc(var(--r, 0deg) + 6deg)); }
+  }
+  @keyframes aurora {
+    0% { transform: translate3d(0, 0, 0) scale(1); }
+    50% { transform: translate3d(6%, -4%, 0) scale(1.15); }
+    100% { transform: translate3d(-5%, 5%, 0) scale(0.95); }
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes ping-soft {
+    0% { transform: scale(1); opacity: 0.7; }
+    80%, 100% { transform: scale(2.6); opacity: 0; }
+  }
+  @keyframes shine {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+  @keyframes pop {
+    0% { transform: scale(0.4); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-[#f4f7f5] font-sans text-ink-900 antialiased;
+  font-feature-settings: "ss01", "cv11";
+}
+
+::selection {
+  background: var(--color-lime-glow);
+  color: var(--color-ink-900);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand-500);
+  outline-offset: 3px;
+}
+
+/* ---------- Утилиты ---------- */
+@utility font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+/* Стеклянная панель на тёмном фоне */
+@utility glass-dark {
+  background: linear-gradient(135deg, rgb(255 255 255 / 0.09), rgb(255 255 255 / 0.03));
+  border: 1px solid rgb(255 255 255 / 0.12);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+}
+
+/* Стеклянная панель на светлом фоне */
+@utility glass-light {
+  background: rgb(255 255 255 / 0.72);
+  border: 1px solid rgb(255 255 255 / 0.9);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+}
+
+/* Тонкая сетка на фоне */
+@utility bg-grid {
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse at 50% 30%, black 30%, transparent 75%);
+}
+
+@utility bg-grid-light {
+  background-image:
+    linear-gradient(rgb(7 26 23 / 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(7 26 23 / 0.05) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* Градиентный текст */
+@utility text-gradient {
+  background: linear-gradient(100deg, var(--color-lime-glow) 0%, var(--color-brand-300) 45%, var(--color-sky-glow) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Блик на кнопках */
+@utility shine {
+  background-image: linear-gradient(110deg, transparent 35%, rgb(255 255 255 / 0.45) 50%, transparent 65%);
+  background-size: 250% 100%;
+}
+
+/* Маска плавного исчезновения краёв бегущей строки */
+@utility mask-fade-x {
+  mask-image: linear-gradient(90deg, transparent, black 10%, black 90%, transparent);
+}
+
+/* Появление при прокрутке (см. useReveal) */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: var(--d, 0ms);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Карта */
+.leaflet-container {
+  font-family: inherit;
+  z-index: 0;
+}
+/* Мягкая «фирменная» подложка OSM */
+.leaflet-tile-pane {
+  filter: saturate(0.55) contrast(0.95) brightness(1.03) hue-rotate(-8deg);
+}
+.leaflet-tile-container img {
+  width: 256.6px !important;
+  height: 256.6px !important;
+}
+.leaflet-popup-content-wrapper {
+  border-radius: 1.25rem !important;
+  box-shadow: 0 20px 50px -12px rgb(4 17 15 / 0.35) !important;
+}
+.leaflet-popup-content {
+  margin: 14px 16px !important;
+}
+.mf-marker {
+  background: transparent;
+  border: 0;
+}
+
+/* Уважение к настройке «уменьшить движение» */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
