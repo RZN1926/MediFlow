@@ -57,6 +57,40 @@ class FailureLimiter:
 login_limiter = FailureLimiter()
 
 
+class RequestLimiter:
+    """Скользящее окно: не более `limit` запросов за `window` секунд на каждый ключ (все ключи проверяются разом)."""
+
+    def __init__(self) -> None:
+        self._hits: dict[str, deque[float]] = defaultdict(deque)
+        self._lock = Lock()
+
+    def hit(self, rules: list[tuple[str, int, int]]) -> int:
+        """rules: [(ключ, лимит, окно_сек)]. 0 — запрос принят и записан; иначе сколько секунд ждать."""
+        now = time.monotonic()
+        with self._lock:
+            wait = 0
+            queues = []
+            for key, limit, window in rules:
+                q = self._hits[key]
+                while q and now - q[0] > window:
+                    q.popleft()
+                if len(q) >= limit:
+                    wait = max(wait, int(window - (now - q[0])) + 1)
+                queues.append(q)
+            if wait:
+                return wait
+            for q in queues:
+                q.append(now)
+            return 0
+
+    def reset(self) -> None:
+        with self._lock:
+            self._hits.clear()
+
+
+chat_limiter = RequestLimiter()
+
+
 def client_ip(request: Request) -> str:
     # За nginx настоящий адрес приходит в X-Real-IP (см. frontend/nginx.conf)
     return request.headers.get("x-real-ip") or (request.client.host if request.client else "unknown")
