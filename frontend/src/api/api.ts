@@ -3,6 +3,8 @@ import type {
   ApplicationStatus,
   Availability,
   AvailabilityUpsert,
+  ChatMessage,
+  ChatResponse,
   Medicine,
   MedicineInput,
   MedicineRequestAdmin,
@@ -42,6 +44,12 @@ export const api = {
     http.get<Medicine[]>('/api/medicines/search', { params: { q, limit } }).then((r) => r.data),
 
   medicine: (id: number) => http.get<Medicine>(`/api/medicines/${id}`).then((r) => r.data),
+
+  chatStatus: () => http.get<{ enabled: boolean }>('/api/chat/status').then((r) => r.data),
+
+  // Ответ ассистента может занимать до минуты (несколько обращений к модели)
+  chat: (messages: ChatMessage[]) =>
+    http.post<ChatResponse>('/api/chat', { messages }, { timeout: 60000 }).then((r) => r.data),
 
   pharmacies: (params: { region?: string; verified?: boolean; with_coordinates?: boolean } = {}) =>
     http.get<Pharmacy[]>('/api/pharmacies', { params: clean({ ...params }) }).then((r) => r.data),

@@ -145,3 +145,19 @@ export interface User {
   email: string | null
   role: string
 }
+
+// ---------- Чат-ассистент ----------
+export interface ChatMessage {
+  role: 'user' | 'assistant'
+  content: string
+}
+
+export interface ChatSource {
+  medicine_id: number
+  name: string
+}
+
+export interface ChatResponse {
+  reply: string
+  sources: ChatSource[]
+}

@@ -20,9 +20,25 @@ class Settings(BaseSettings):
     login_max_attempts: int = 5
     login_window_seconds: int = 900
 
+    # ИИ-ассистент. Работает, только если задан LLM_API_KEY.
+    # llm_provider: "anthropic" (Claude) или "openai" (любой OpenAI-совместимый API, например Qwen у провайдера)
+    llm_provider: str = "anthropic"
+    llm_api_key: str = ""
+    llm_model: str = ""  # для anthropic по умолчанию claude-haiku-5-5; для openai обязательна
+    llm_base_url: str = ""  # только для openai: адрес API, например https://.../v1
+    chat_rate_limit_requests: int = 20  # на один IP
+    chat_rate_limit_window_seconds: int = 600
+    chat_daily_limit: int = 500  # всего запросов к ассистенту в сутки (защита бюджета)
+
     admin_email: str = "admin@example.com"
     admin_password: str = "change-me-admin"
     admin_full_name: str = "Administrator"
+
+    @property
+    def chat_model(self) -> str:
+        if self.llm_model:
+            return self.llm_model
+        return "claude-haiku-5-5" if self.llm_provider == "anthropic" else ""
 
     @property
     def cors_origin_list(self) -> list[str]:

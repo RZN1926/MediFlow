@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { adminPath } from '../lib/adminPath'
+import ChatWidget from './ChatWidget'
 import { useRevealOnScroll } from '../lib/useReveal'
 import { ArrowIcon, buttonClass, Container, cx } from './ui'
 
@@ -222,6 +223,7 @@ export default function Layout() {
         <Outlet />
       </main>
       <Footer />
+      <ChatWidget />
     </div>
   )
 }

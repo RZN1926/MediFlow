@@ -8,7 +8,7 @@ from app.config import get_settings
 from app.database import SessionLocal, engine
 from app.enums import UserRole
 from app.models import Base, User
-from app.routers import admin, auth, availability, medicines, pharmacies, requests, student_applications
+from app.routers import admin, auth, availability, chat, medicines, pharmacies, requests, student_applications
 from app.security import hash_password
 
 # Регионы Кыргызстана — для выпадающего списка в форме запроса
@@ -81,6 +81,7 @@ for r in (
     availability.router,
     requests.router,
     student_applications.router,
+    chat.router,
     admin.router,
 ):
     app.include_router(r)
