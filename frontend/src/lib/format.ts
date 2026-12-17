@@ -80,6 +80,26 @@ export function validatePhone(value: string): string | null {
   return null
 }
 
+/** Из любого ввода или вставки достаёт 9 цифр местного номера: 0555…, +996555…, 996555… → 555… */
+export function localPhoneDigits(raw: string): string {
+  let d = raw.replace(/\D/g, '')
+  if (d.startsWith('996')) d = d.slice(3)
+  d = d.replace(/^0+/, '')
+  return d.slice(0, 9)
+}
+
+/** 555123456 → «555 123 456» */
+export function formatLocalPhone(digits: string): string {
+  return digits.replace(/^(\d{1,3})(\d{1,3})?(\d{1,3})?$/, (_m, a, b, c) => [a, b, c].filter(Boolean).join(' '))
+}
+
+/** Проверка номера, введённого через PhoneInput (только 9 цифр после +996). */
+export function validateLocalPhone(digits: string): string | null {
+  if (!digits) return 'Укажите контактный телефон'
+  if (digits.length < 9) return 'Введите все 9 цифр номера, например 555 123 456'
+  return null
+}
+
 export function validateEmail(value: string): string | null {
   const v = value.trim()
   if (!v) return 'Укажите email'

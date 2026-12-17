@@ -4,8 +4,9 @@ import { api } from '../api/api'
 import { toApiError } from '../api/client'
 import type { Medicine, RequestCreated } from '../api/types'
 import { Alert, ArrowIcon, Aurora, Button, buttonClass, Container, DemoBadge, Field, inputClass, PageHero, SuccessMark } from '../components/ui'
-import { formatDateTime, medicineSubtitle, validatePhone } from '../lib/format'
+import { formatDateTime, medicineSubtitle, validateLocalPhone } from '../lib/format'
 import { useAsync, useDebounced, useDocumentTitle } from '../lib/useAsync'
+import PhoneInput from '../components/PhoneInput'
 
 interface FormState {
   medicine_name: string
@@ -31,7 +32,7 @@ function validate(f: FormState, consent: boolean): Errors {
   else if (qty > 10000) e.requested_quantity = 'Не больше 10 000'
 
   if (!f.region) e.region = 'Выберите регион'
-  const phoneErr = validatePhone(f.contact_phone)
+  const phoneErr = validateLocalPhone(f.contact_phone)
   if (phoneErr) e.contact_phone = phoneErr
   if (f.comment.length > COMMENT_MAX) e.comment = `Максимум ${COMMENT_MAX} символов`
   if (!consent) e.consent = 'Нужно согласие на обработку контактных данных'
@@ -101,7 +102,7 @@ export default function RequestPage() {
         medicine_name: form.medicine_name.trim() || null,
         requested_quantity: Number(form.requested_quantity),
         region: form.region,
-        contact_phone: form.contact_phone.trim(),
+        contact_phone: `+996${form.contact_phone}`,
         comment: form.comment.trim() || null,
       })
       setCreated(res)
@@ -292,19 +293,13 @@ export default function RequestPage() {
           htmlFor="f-contact_phone"
           required
           error={errors.contact_phone}
-          hint="Например: +996 555 123 456 или 0555 123 456"
+          hint="Например: +996 555 123 456"
         >
-          <input
+          <PhoneInput
             id="f-contact_phone"
-            type="tel"
-            inputMode="tel"
-            autoComplete="tel"
             value={form.contact_phone}
-            onChange={(e) => set('contact_phone', e.target.value)}
-            maxLength={32}
-            aria-invalid={!!errors.contact_phone}
-            className={inputClass(!!errors.contact_phone)}
-            placeholder="+996 ___ ___ ___"
+            onChange={(v) => set('contact_phone', v)}
+            invalid={!!errors.contact_phone}
           />
         </Field>
 

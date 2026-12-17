@@ -14,7 +14,7 @@ const variantClass: Record<Variant, string> = {
   primary:
     'bg-ink-900 text-white shadow-[0_10px_30px_-10px_rgb(4_17_15/0.6)] hover:bg-ink-700 hover:-translate-y-0.5 disabled:bg-ink-900/50',
   accent:
-    'bg-lime-glow text-ink-900 shadow-[0_10px_40px_-8px_rgb(212_255_90/0.55)] hover:-translate-y-0.5 hover:shadow-[0_16px_50px_-8px_rgb(212_255_90/0.7)]',
+      'bg-lime-glow text-ink-900 shadow-[0_10px_40px_-8px_rgb(212_255_90/0.55)] hover:-translate-y-0.5 hover:shadow-[0_16px_50px_-8px_rgb(212_255_90/0.7)]',
   secondary: 'bg-white text-ink-900 ring-1 ring-inset ring-ink-900/12 hover:ring-ink-900/25 hover:-translate-y-0.5',
   ghost: 'text-brand-700 hover:bg-brand-50',
   danger: 'bg-red-600 text-white hover:bg-red-700',
