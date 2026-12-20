@@ -91,6 +91,8 @@ export interface RequestCreate {
   region: string
   contact_phone: string
   comment?: string | null
+  /** Ловушка для ботов: у людей всегда пустая строка */
+  website?: string
 }
 
 export interface RequestCreated {
