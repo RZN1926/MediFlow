@@ -65,3 +65,16 @@ def test_downgrade_to_base(engine):
         command.downgrade(migrate.alembic_config(conn), "base")
     tables = set(inspect(engine).get_table_names())
     assert not tables & set(Base.metadata.tables)
+
+
+def test_legacy_database_without_registration_number_index(engine):
+    """Прод: база от create_all, где индекс на medicines.registration_number так и не создали."""
+    Base.metadata.create_all(engine)
+    with engine.begin() as conn:
+        conn.execute(text("DROP INDEX ix_medicines_registration_number"))
+    migrate.upgrade(engine)
+    assert _current(engine) == _head()
+    with engine.connect() as conn:
+        assert migrate.schema_diff(conn) == []
+    indexes = {ix["name"] for ix in inspect(engine).get_indexes("medicines")}
+    assert "ix_medicines_registration_number" in indexes
