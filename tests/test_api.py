@@ -2,6 +2,8 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
+from app.config import get_settings
+
 REQ = {
     "medicine_name": "Редкий препарат",
     "requested_quantity": 2,
@@ -358,3 +360,47 @@ def test_successful_login_resets_email_counter(client):
 def test_admin_endpoints_require_token(client):
     assert client.get("/api/admin/requests").status_code == 401
     assert client.post("/api/admin/import/availability").status_code in (401, 403)
+
+
+# --- защита POST /api/requests от спама ---
+def test_request_rate_limit_per_ip(client, monkeypatch):
+    monkeypatch.setattr(get_settings(), "request_rate_limit_ip", 2)
+    for i in range(2):
+        assert client.post("/api/requests", json={**REQ, "contact_phone": f"+99655512345{i}"}).status_code == 201
+    blocked = client.post("/api/requests", json={**REQ, "contact_phone": "+996700000000"})
+    assert blocked.status_code == 429 and int(blocked.headers["Retry-After"]) > 0
+    # другой IP (за nginx — X-Real-IP) не заблокирован
+    other = client.post("/api/requests", json={**REQ, "contact_phone": "+996700000000"}, headers={"X-Real-IP": "10.0.0.2"})
+    assert other.status_code == 201
+
+
+def test_request_rate_limit_per_phone_across_ips_and_formats(client, admin_headers, monkeypatch):
+    monkeypatch.setattr(get_settings(), "request_rate_limit_phone", 2)
+    assert client.post("/api/requests", json=REQ, headers={"X-Real-IP": "10.0.0.1"}).status_code == 201
+    assert client.post("/api/requests", json=REQ, headers={"X-Real-IP": "10.0.0.2"}).status_code == 201
+    # тот же номер в местном формате и с другого IP
+    r = client.post("/api/requests", json={**REQ, "contact_phone": "0555 123 456"}, headers={"X-Real-IP": "10.0.0.3"})
+    assert r.status_code == 429
+    assert client.get("/api/admin/requests", headers=admin_headers).json()["total"] == 2
+
+
+def test_request_daily_limit(client, monkeypatch):
+    monkeypatch.setattr(get_settings(), "request_daily_limit", 1)
+    assert client.post("/api/requests", json=REQ).status_code == 201
+    r = client.post("/api/requests", json={**REQ, "contact_phone": "+996700000000"}, headers={"X-Real-IP": "10.0.0.9"})
+    assert r.status_code == 429
+
+
+def test_invalid_request_does_not_consume_limit(client, monkeypatch):
+    monkeypatch.setattr(get_settings(), "request_rate_limit_ip", 1)
+    assert client.post("/api/requests", json={**REQ, "contact_phone": "12"}).status_code == 422
+    assert client.post("/api/requests", json={**REQ, "medicine_id": 424242}).status_code == 422
+    assert client.post("/api/requests", json=REQ).status_code == 201
+
+
+def test_honeypot_rejected(client, admin_headers):
+    r = client.post("/api/requests", json={**REQ, "website": "http://spam.example"})
+    assert r.status_code == 400
+    assert client.get("/api/admin/requests", headers=admin_headers).json()["total"] == 0
+    # пустая ловушка (так шлёт фронтенд) не мешает
+    assert client.post("/api/requests", json={**REQ, "website": ""}).status_code == 201

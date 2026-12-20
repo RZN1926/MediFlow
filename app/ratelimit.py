@@ -89,6 +89,7 @@ class RequestLimiter:
 
 
 chat_limiter = RequestLimiter()
+request_limiter = RequestLimiter()  # POST /api/requests
 
 
 def client_ip(request: Request) -> str:
