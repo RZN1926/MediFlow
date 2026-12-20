@@ -237,6 +237,8 @@ class RequestCreate(BaseModel):
     region: str = Field(min_length=1, max_length=100)
     contact_phone: str = Field(max_length=32)
     comment: str | None = Field(default=None, max_length=1000)
+    # Ловушка для ботов: поле скрыто от людей на фронтенде, заполненное — признак спама
+    website: str | None = Field(default=None, max_length=200, exclude=True)
 
     @field_validator("medicine_name", "region", mode="before")
     @classmethod

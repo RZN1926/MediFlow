@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api } from '../api/api'
 import { toApiError } from '../api/client'
@@ -7,6 +7,7 @@ import { Alert, ArrowIcon, Aurora, Button, buttonClass, Container, DemoBadge, Fi
 import { formatDateTime, medicineSubtitle, validateLocalPhone } from '../lib/format'
 import { useAsync, useDebounced, useDocumentTitle } from '../lib/useAsync'
 import PhoneInput from '../components/PhoneInput'
+import { filledTooFast, formatWait } from '../lib/antispam'
 
 interface FormState {
   medicine_name: string
@@ -61,6 +62,27 @@ export default function RequestPage() {
   const [submitting, setSubmitting] = useState(false)
   const [created, setCreated] = useState<RequestCreated | null>(null)
 
+  // Антиспам: ловушка для ботов, время заполнения и пауза после 429
+  const [website, setWebsite] = useState('')
+  const startedAt = useRef(0)
+  useEffect(() => {
+    startedAt.current = Date.now()
+  }, [])
+  const [cooldownUntil, setCooldownUntil] = useState(0)
+  const [now, setNow] = useState(() => Date.now())
+  const cooldownLeft = Math.max(0, Math.ceil((cooldownUntil - now) / 1000))
+  useEffect(() => {
+    if (cooldownUntil <= Date.now()) return
+    const t = setInterval(() => {
+      setNow(Date.now())
+      if (Date.now() >= cooldownUntil) {
+        clearInterval(t)
+        setSubmitError(null)
+      }
+    }, 1000)
+    return () => clearInterval(t)
+  }, [cooldownUntil])
+
   // Подсказки из каталога: если пользователь выбирает препарат — запоминаем medicine_id
   const [suggestions, setSuggestions] = useState<Medicine[]>([])
   const [showSuggest, setShowSuggest] = useState(false)
@@ -87,12 +109,17 @@ export default function RequestPage() {
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault()
+    if (submitting || cooldownLeft > 0) return
     setSubmitError(null)
     const errs = validate(form, consent)
     setErrors(errs)
     if (Object.keys(errs).length > 0) {
       const first = Object.keys(errs)[0]
       document.getElementById(first === 'consent' ? 'consent' : `f-${first}`)?.focus()
+      return
+    }
+    if (filledTooFast(startedAt.current)) {
+      setSubmitError('Форма отправлена слишком быстро. Проверьте данные и нажмите «Отправить» ещё раз.')
       return
     }
     setSubmitting(true)
@@ -104,6 +131,7 @@ export default function RequestPage() {
         region: form.region,
         contact_phone: `+996${form.contact_phone}`,
         comment: form.comment.trim() || null,
+        website,
       })
       setCreated(res)
       window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -111,6 +139,11 @@ export default function RequestPage() {
       const apiErr = toApiError(err)
       setErrors(apiErr.fields as Errors)
       setSubmitError(apiErr.message)
+      if (apiErr.status === 429) {
+        const t = Date.now()
+        setNow(t)
+        setCooldownUntil(t + (apiErr.retryAfter ?? 60) * 1000)
+      }
     } finally {
       setSubmitting(false)
     }
@@ -155,6 +188,7 @@ export default function RequestPage() {
                 setCreated(null)
                 setForm({ medicine_name: '', medicine_id: null, requested_quantity: '1', region: form.region, contact_phone: '', comment: '' })
                 setConsent(false)
+                startedAt.current = Date.now()
               }}
             >
               Отправить ещё один
@@ -182,6 +216,20 @@ export default function RequestPage() {
       <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
       <form onSubmit={onSubmit} noValidate className="space-y-6 rounded-5xl border border-ink-900/[0.06] bg-white p-6 shadow-[0_40px_80px_-40px_rgb(4_17_15/0.35)] sm:p-10">
         {submitError && <Alert tone="error">{submitError}</Alert>}
+
+        {/* Ловушка для ботов: люди это поле не видят и не заполняют */}
+        <div aria-hidden="true" className="absolute -left-[10000px] top-auto h-px w-px overflow-hidden">
+          <label htmlFor="f-website">Сайт (не заполняйте)</label>
+          <input
+            id="f-website"
+            name="website"
+            type="text"
+            tabIndex={-1}
+            autoComplete="off"
+            value={website}
+            onChange={(e) => setWebsite(e.target.value)}
+          />
+        </div>
 
         {/* Препарат */}
         <Field
@@ -338,8 +386,14 @@ export default function RequestPage() {
           {errors.consent && <p className="mt-1.5 text-sm text-rose-600">{errors.consent}</p>}
         </div>
 
-        <Button type="submit" size="lg" loading={submitting} className="w-full sm:w-auto">
-          Отправить запрос <ArrowIcon />
+        <Button type="submit" size="lg" loading={submitting} disabled={cooldownLeft > 0} className="w-full sm:w-auto">
+          {cooldownLeft > 0 ? (
+            `Повторить через ${formatWait(cooldownLeft)}`
+          ) : (
+            <>
+              Отправить запрос <ArrowIcon />
+            </>
+          )}
         </Button>
       </form>
 

@@ -20,6 +20,13 @@ class Settings(BaseSettings):
     login_max_attempts: int = 5
     login_window_seconds: int = 900
 
+    # Защита POST /api/requests от спама (в памяти процесса)
+    request_rate_limit_ip: int = 5  # запросов с одного IP за окно
+    request_rate_limit_ip_window_seconds: int = 600
+    request_rate_limit_phone: int = 3  # запросов на один телефон за окно
+    request_rate_limit_phone_window_seconds: int = 3600
+    request_daily_limit: int = 1000  # всего запросов в сутки
+
     # ИИ-ассистент. Работает, только если задан LLM_API_KEY.
     # llm_provider: "anthropic" (Claude) или "openai" (любой OpenAI-совместимый API, например Qwen у провайдера)
     llm_provider: str = "anthropic"
