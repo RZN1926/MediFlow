@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.config import get_settings
 from app.database import get_db
-from app.models import Medicine
+from app.models import Inventory, Medicine, Pharmacy
 from app.schemas import MedicineOut, Page
 from app.services import medicine_to_out
 
@@ -23,6 +23,16 @@ def _search_filter(q: str):
     )
 
 
+def _region_filter(region: str):
+    """Препараты, по которым есть записи о наличии в аптеках региона."""
+    return (
+        select(Inventory.id)
+        .join(Pharmacy, Inventory.pharmacy_id == Pharmacy.id)
+        .where(Inventory.medicine_id == Medicine.id, func.lower(Pharmacy.region) == region.strip().lower())
+        .exists()
+    )
+
+
 def _ordering(q: str | None):
     if not q:
         return (Medicine.name, Medicine.id)
@@ -36,6 +46,11 @@ def _ordering(q: str | None):
 def list_medicines(
     q: str | None = Query(default=None, max_length=100, description="Название или действующее вещество"),
     dosage_form: str | None = Query(default=None, max_length=100, description="Точное совпадение формы выпуска"),
+    region: str | None = Query(
+        default=None,
+        max_length=100,
+        description="Регион аптеки: только препараты с записями о наличии в этом регионе; статус считается по нему же",
+    ),
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=20, ge=1, le=100),
     db: Session = Depends(get_db),
@@ -47,16 +62,19 @@ def list_medicines(
         q = None
     if dosage_form:
         stmt = stmt.where(func.lower(Medicine.dosage_form) == dosage_form.strip().lower())
+    region = region.strip() if region and region.strip() else None
+    if region:
+        stmt = stmt.where(_region_filter(region))
 
     total = db.scalar(select(func.count()).select_from(stmt.subquery())) or 0
     rows = db.scalars(
-        stmt.options(selectinload(Medicine.inventory))
+        stmt.options(selectinload(Medicine.inventory).selectinload(Inventory.pharmacy))
         .order_by(*_ordering(q))
         .offset((page - 1) * page_size)
         .limit(page_size)
     ).all()
     stale_days = get_settings().availability_stale_days
-    return Page(items=[medicine_to_out(m, stale_days) for m in rows], total=total, page=page, page_size=page_size)
+    return Page(items=[medicine_to_out(m, stale_days, region) for m in rows], total=total, page=page, page_size=page_size)
 
 
 # ВАЖНО: /search объявлен до /{medicine_id}

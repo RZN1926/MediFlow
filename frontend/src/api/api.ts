@@ -32,6 +32,7 @@ function clean<T extends Record<string, unknown>>(params: T): Partial<T> {
 export interface MedicineListParams {
   q?: string
   dosage_form?: string
+  region?: string
   page?: number
   page_size?: number
 }

@@ -2,6 +2,8 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
+from app.config import get_settings
+
 REQ = {
     "medicine_name": "Редкий препарат",
     "requested_quantity": 2,
@@ -101,6 +103,52 @@ def test_catalog_aggregate_status(client, admin_headers):
     set_av(client, admin_headers, med, ph, "in_stock")
     item = client.get("/api/medicines").json()["items"][0]
     assert item["availability_status"] == "in_stock" and item["pharmacies_in_stock"] == 1
+
+
+def test_catalog_region_filter(client, admin_headers):
+    h = admin_headers
+    para, nuro, aspirin = mk_med(client, h), mk_med(client, h, name="Нурофен"), mk_med(client, h, name="Аспирин")
+    bish = mk_pharm(client, h, name="Бишкек-1", region="Бишкек")
+    osh = mk_pharm(client, h, name="Ош-1", region="Ош", address="ул. Ош, 2")
+    set_av(client, h, para, bish, "in_stock")
+    set_av(client, h, para, osh, "out_of_stock", qty=0)
+    set_av(client, h, nuro, osh, "in_stock")
+    # aspirin — без записей о наличии
+
+    def names(**params):
+        return [m["name"] for m in client.get("/api/medicines", params=params).json()["items"]]
+
+    assert names() == ["Аспирин", "Нурофен", "Парацетамол"]
+    assert names(region="Бишкек") == ["Парацетамол"]
+    assert names(region="  ош ") == ["Нурофен", "Парацетамол"]  # регистр и пробелы не важны
+    assert names(region="Нарынская область") == []
+    assert names(region="   ") == ["Аспирин", "Нурофен", "Парацетамол"]  # пустой = без фильтра
+    # сочетается с поиском, формой выпуска и пагинацией
+    assert names(region="Ош", q="нуро") == ["Нурофен"]
+    assert names(region="Ош", dosage_form="Сироп") == []
+    page = client.get("/api/medicines", params={"region": "Ош", "page_size": 1, "page": 2}).json()
+    assert page["total"] == 2 and [m["name"] for m in page["items"]] == ["Парацетамол"]
+    assert client.get("/api/medicines", params={"region": "x" * 101}).status_code == 422
+
+
+def test_catalog_region_status_counts_only_region(client, admin_headers):
+    h = admin_headers
+    med = mk_med(client, h)
+    bish = mk_pharm(client, h, name="Бишкек-1", region="Бишкек")
+    osh = mk_pharm(client, h, name="Ош-1", region="Ош", address="ул. Ош, 2")
+    old = datetime.now(timezone.utc) - timedelta(days=30)
+    set_av(client, h, med, bish, "in_stock")
+    set_av(client, h, med, osh, "in_stock", when=old)  # устаревшая запись
+
+    overall = client.get("/api/medicines").json()["items"][0]
+    assert overall["availability_status"] == "in_stock" and overall["pharmacies_in_stock"] == 1
+
+    in_osh = client.get("/api/medicines", params={"region": "Ош"}).json()["items"][0]
+    assert in_osh["availability_status"] == "unknown" and in_osh["pharmacies_in_stock"] == 0
+    assert in_osh["last_verified_at"].startswith(old.date().isoformat())
+
+    in_bish = client.get("/api/medicines", params={"region": "Бишкек"}).json()["items"][0]
+    assert in_bish["availability_status"] == "in_stock" and in_bish["pharmacies_in_stock"] == 1
 
 
 def test_upsert_availability_no_duplicates(client, admin_headers):
@@ -312,3 +360,47 @@ def test_successful_login_resets_email_counter(client):
 def test_admin_endpoints_require_token(client):
     assert client.get("/api/admin/requests").status_code == 401
     assert client.post("/api/admin/import/availability").status_code in (401, 403)
+
+
+# --- защита POST /api/requests от спама ---
+def test_request_rate_limit_per_ip(client, monkeypatch):
+    monkeypatch.setattr(get_settings(), "request_rate_limit_ip", 2)
+    for i in range(2):
+        assert client.post("/api/requests", json={**REQ, "contact_phone": f"+99655512345{i}"}).status_code == 201
+    blocked = client.post("/api/requests", json={**REQ, "contact_phone": "+996700000000"})
+    assert blocked.status_code == 429 and int(blocked.headers["Retry-After"]) > 0
+    # другой IP (за nginx — X-Real-IP) не заблокирован
+    other = client.post("/api/requests", json={**REQ, "contact_phone": "+996700000000"}, headers={"X-Real-IP": "10.0.0.2"})
+    assert other.status_code == 201
+
+
+def test_request_rate_limit_per_phone_across_ips_and_formats(client, admin_headers, monkeypatch):
+    monkeypatch.setattr(get_settings(), "request_rate_limit_phone", 2)
+    assert client.post("/api/requests", json=REQ, headers={"X-Real-IP": "10.0.0.1"}).status_code == 201
+    assert client.post("/api/requests", json=REQ, headers={"X-Real-IP": "10.0.0.2"}).status_code == 201
+    # тот же номер в местном формате и с другого IP
+    r = client.post("/api/requests", json={**REQ, "contact_phone": "0555 123 456"}, headers={"X-Real-IP": "10.0.0.3"})
+    assert r.status_code == 429
+    assert client.get("/api/admin/requests", headers=admin_headers).json()["total"] == 2
+
+
+def test_request_daily_limit(client, monkeypatch):
+    monkeypatch.setattr(get_settings(), "request_daily_limit", 1)
+    assert client.post("/api/requests", json=REQ).status_code == 201
+    r = client.post("/api/requests", json={**REQ, "contact_phone": "+996700000000"}, headers={"X-Real-IP": "10.0.0.9"})
+    assert r.status_code == 429
+
+
+def test_invalid_request_does_not_consume_limit(client, monkeypatch):
+    monkeypatch.setattr(get_settings(), "request_rate_limit_ip", 1)
+    assert client.post("/api/requests", json={**REQ, "contact_phone": "12"}).status_code == 422
+    assert client.post("/api/requests", json={**REQ, "medicine_id": 424242}).status_code == 422
+    assert client.post("/api/requests", json=REQ).status_code == 201
+
+
+def test_honeypot_rejected(client, admin_headers):
+    r = client.post("/api/requests", json={**REQ, "website": "http://spam.example"})
+    assert r.status_code == 400
+    assert client.get("/api/admin/requests", headers=admin_headers).json()["total"] == 0
+    # пустая ловушка (так шлёт фронтенд) не мешает
+    assert client.post("/api/requests", json={**REQ, "website": ""}).status_code == 201

@@ -1,4 +1,5 @@
 import axios, { AxiosError } from 'axios'
+import { parseRetryAfter } from '../lib/antispam'
 
 const TOKEN_KEY = 'mediflow.token'
 
@@ -76,6 +77,8 @@ export interface ApiError {
   /** Ошибки по полям формы (из 422 FastAPI: detail[].loc / detail[].msg) */
   fields: Record<string, string>
   status?: number
+  /** Для 429: через сколько секунд можно повторить (заголовок Retry-After) */
+  retryAfter?: number
 }
 
 interface FastApiValidationItem {
@@ -128,10 +131,12 @@ export function toApiError(err: unknown): ApiError {
       if (status === 401) message = 'Требуется вход администратора.'
       else if (status === 403) message = 'Недостаточно прав.'
       else if (status === 404) message = 'Не найдено.'
+      else if (status === 429) message = 'Слишком много запросов. Попробуйте позже.'
       else if (status >= 500) message = 'Ошибка сервера. Попробуйте позже.'
       else message = 'Не удалось выполнить запрос.'
     }
-    return { message, fields, status }
+    const retryAfter = status === 429 ? parseRetryAfter(err.response.headers?.['retry-after']) : null
+    return { message, fields, status, ...(retryAfter ? { retryAfter } : {}) }
   }
   return { message: 'Что-то пошло не так.', fields: {} }
 }

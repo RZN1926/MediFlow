@@ -12,10 +12,16 @@ export default function Catalog() {
   const [params, setParams] = useSearchParams()
   const q = params.get('q') ?? ''
   const form = params.get('form') ?? ''
+  const region = params.get('region') ?? ''
   const page = Math.max(1, Number(params.get('page')) || 1)
   useDocumentTitle(q ? `Поиск: ${q}` : 'Каталог')
 
-  const list = useAsync(() => api.medicines({ q, dosage_form: form, page, page_size: PAGE_SIZE }), [q, form, page])
+  const list = useAsync(
+    () => api.medicines({ q, dosage_form: form, region, page, page_size: PAGE_SIZE }),
+    [q, form, region, page],
+  )
+
+  const regions = useAsync(() => api.regions(), [])
 
   // Варианты формы выпуска берём из самого каталога
   const all = useAsync(fetchAllMedicines, [])
@@ -50,27 +56,54 @@ export default function Catalog() {
         <div className="max-w-2xl">
           <SearchBar initial={q} size="lg" dark onSubmit={(value) => update({ q: value, page: 1 })} />
         </div>
-        {forms.length > 0 && (
-          <div className="mt-6 flex flex-wrap gap-2" role="group" aria-label="Форма выпуска">
-            {[{ v: '', l: 'Все формы' }, ...forms.map((f) => ({ v: f, l: f }))].map((o) => (
-              <button
-                key={o.v || 'all'}
-                onClick={() => update({ form: o.v, page: 1 })}
-                aria-pressed={form === o.v}
+        <div className="mt-6 flex flex-wrap items-center gap-2">
+          {regions.data && regions.data.length > 0 && (
+            <>
+              <label htmlFor="catalog-region" className="sr-only">
+                Регион
+              </label>
+              <select
+                id="catalog-region"
+                value={region}
+                onChange={(e) => update({ region: e.target.value, page: 1 })}
                 className={cx(
-                  'rounded-full px-4 py-2 text-sm font-semibold transition',
-                  form === o.v ? 'bg-lime-glow text-ink-900' : 'border border-white/15 text-white/70 hover:border-white/40 hover:text-white',
+                  'w-auto rounded-full border bg-transparent py-2 pl-4 pr-9 text-sm font-semibold outline-none transition focus-visible:ring-2 focus-visible:ring-lime-glow',
+                  region ? 'border-lime-glow text-lime-glow' : 'border-white/15 text-white/70 hover:border-white/40 hover:text-white',
                 )}
               >
-                {o.l}
-              </button>
-            ))}
-          </div>
-        )}
+                <option value="" className="text-ink-900">
+                  Все регионы
+                </option>
+                {(region && !regions.data.includes(region) ? [region, ...regions.data] : regions.data).map((r) => (
+                  <option key={r} value={r} className="text-ink-900">
+                    {r}
+                  </option>
+                ))}
+              </select>
+            </>
+          )}
+          {forms.length > 0 && (
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Форма выпуска">
+              {[{ v: '', l: 'Все формы' }, ...forms.map((f) => ({ v: f, l: f }))].map((o) => (
+                <button
+                  key={o.v || 'all'}
+                  onClick={() => update({ form: o.v, page: 1 })}
+                  aria-pressed={form === o.v}
+                  className={cx(
+                    'rounded-full px-4 py-2 text-sm font-semibold transition',
+                    form === o.v ? 'bg-lime-glow text-ink-900' : 'border border-white/15 text-white/70 hover:border-white/40 hover:text-white',
+                  )}
+                >
+                  {o.l}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
       </PageHero>
 
       <Container className="py-12 sm:py-16">
-        {(q || form) && list.data && (
+        {(q || form || region) && list.data && (
           <div className="mb-8 flex flex-wrap items-center gap-3 text-ink-600/80">
             <span>
               Найдено: <strong className="font-display text-ink-900">{list.data.total}</strong>
@@ -81,9 +114,10 @@ export default function Catalog() {
                 </>
               )}
               {form && <> · форма: {form}</>}
+              {region && <> · регион: {region}</>}
             </span>
             <button
-              onClick={() => update({ q: null, form: null, page: 1 })}
+              onClick={() => update({ q: null, form: null, region: null, page: 1 })}
               className="rounded-full bg-ink-900/5 px-3 py-1 text-sm font-semibold text-ink-800 transition hover:bg-ink-900 hover:text-white"
             >
               Сбросить ✕
@@ -101,7 +135,17 @@ export default function Catalog() {
         {list.error && !list.loading && <ErrorState message={list.error.message} onRetry={list.reload} />}
 
         {!list.loading && !list.error && list.data && list.data.items.length === 0 && (
-          <EmptyState title={q ? `По запросу «${q}» ничего не найдено` : 'Каталог пока пуст'}>
+          <EmptyState
+            title={
+              q
+                ? `По запросу «${q}» ничего не найдено${region ? ` в регионе «${region}»` : ''}`
+                : region
+                  ? `В регионе «${region}» пока нет данных о наличии`
+                  : form
+                    ? 'Ничего не найдено'
+                    : 'Каталог пока пуст'
+            }
+          >
             <p>Проверьте написание или поищите по действующему веществу.</p>
             <p className="mt-1">Если препарата нет в каталоге — отправьте запрос, мы постараемся его найти.</p>
             <Link to={q ? `/request?name=${encodeURIComponent(q)}` : '/request'} className={cx(buttonClass('primary'), 'mt-6')}>
@@ -115,7 +159,7 @@ export default function Catalog() {
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {list.data.items.map((m, i) => (
                 <div key={m.id} className="reveal" style={{ '--d': `${(i % 3) * 80}ms` } as CSSProperties}>
-                  <MedicineCard m={m} />
+                  <MedicineCard m={m} region={region || undefined} />
                 </div>
               ))}
             </div>
