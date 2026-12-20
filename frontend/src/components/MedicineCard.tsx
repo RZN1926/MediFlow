@@ -56,10 +56,10 @@ export function CapsuleIcon({ seed, className = 'h-12 w-12' }: { seed: number; c
   )
 }
 
-export default function MedicineCard({ m, className }: { m: Medicine; className?: string }) {
+export default function MedicineCard({ m, className, region }: { m: Medicine; className?: string; region?: string }) {
   return (
     <Link
-      to={`/medicines/${m.id}`}
+      to={region ? `/medicines/${m.id}?region=${encodeURIComponent(region)}` : `/medicines/${m.id}`}
       className={cx(
         'group relative flex h-full flex-col overflow-hidden rounded-4xl border border-ink-900/[0.06] bg-white p-6 transition-all duration-500',
         'shadow-[0_1px_0_rgb(4_17_15/0.04),0_20px_50px_-30px_rgb(4_17_15/0.25)]',

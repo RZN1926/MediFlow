@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { api } from '../api/api'
 import type { Availability } from '../api/types'
 import { CapsuleIcon, MedicineAvailabilitySummary } from '../components/MedicineCard'
@@ -94,7 +94,9 @@ export default function MedicineDetail() {
 
   const med = useAsync(() => (valid ? api.medicine(medicineId) : Promise.reject(new Error('bad id'))), [medicineId])
   const avail = useAsync(() => (valid ? api.availability(medicineId) : Promise.resolve([])), [medicineId])
-  const [region, setRegion] = useState('')
+  // регион может прийти из каталога (?region=…)
+  const [searchParams] = useSearchParams()
+  const [region, setRegion] = useState(() => searchParams.get('region') ?? '')
   const [selected, setSelected] = useState<number | null>(null)
   useDocumentTitle(med.data?.name ?? 'Препарат')
 
@@ -217,14 +219,14 @@ export default function MedicineDetail() {
               Наличие в аптеках
             </h2>
           </div>
-          {regions.length > 1 && (
+          {(regions.length > 1 || region) && (
             <div className="sm:w-64">
               <label htmlFor="region-filter" className="sr-only">
                 Регион
               </label>
               <select id="region-filter" value={region} onChange={(e) => setRegion(e.target.value)} className={inputClass()}>
                 <option value="">Все регионы</option>
-                {regions.map((r) => (
+                {(region && !regions.includes(region) ? [region, ...regions] : regions).map((r) => (
                   <option key={r} value={r}>
                     {r}
                   </option>

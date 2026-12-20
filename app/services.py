@@ -36,16 +36,23 @@ def inventory_to_out(inv: Inventory, stale_days: int) -> AvailabilityOut:
 _PRIORITY = [AvailabilityStatus.in_stock, AvailabilityStatus.on_request, AvailabilityStatus.out_of_stock]
 
 
-def medicine_to_out(med: Medicine, stale_days: int) -> MedicineOut:
-    """Сводный статус препарата по всем аптекам (только свежие записи)."""
+def medicine_to_out(med: Medicine, stale_days: int, region: str | None = None) -> MedicineOut:
+    """Сводный статус препарата по всем аптекам (только свежие записи).
+
+    Если задан region — учитываются только аптеки этого региона.
+    """
     out = MedicineOut.model_validate(med)
+    inventory = med.inventory
+    if region:
+        key = region.strip().lower()
+        inventory = [i for i in inventory if i.pharmacy.region.strip().lower() == key]
     fresh = [
         AvailabilityStatus(i.availability_status)
-        for i in med.inventory
+        for i in inventory
         if not is_stale(i.last_verified_at, stale_days)
     ]
     out.availability_status = next((s for s in _PRIORITY if s in fresh), AvailabilityStatus.unknown)
     out.pharmacies_in_stock = sum(1 for s in fresh if s == AvailabilityStatus.in_stock)
-    verified = [i.last_verified_at for i in med.inventory if i.last_verified_at]
+    verified = [i.last_verified_at for i in inventory if i.last_verified_at]
     out.last_verified_at = max(verified) if verified else None
     return out
