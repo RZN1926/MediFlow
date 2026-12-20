@@ -71,14 +71,6 @@ function Header() {
 
   return (
     <header className="fixed inset-x-0 top-0 z-40">
-      {/* Обязательная пометка демо-данных (ТЗ AC-10) */}
-      <div className="bg-amber-300 text-amber-950">
-        <Container className="flex items-center justify-center gap-2 py-1.5 text-center text-[11px] font-semibold sm:text-xs">
-          <span className="rounded-full bg-amber-950 px-1.5 py-px text-[10px] font-bold tracking-wider text-amber-200">ДЕМО</span>
-          Демонстрационная версия: аптеки вымышленные, наличие не является реальным
-        </Container>
-      </div>
-
       <Container className="pt-3">
         <div
           className={cx(
@@ -167,10 +159,14 @@ function Footer() {
         <div className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-4">
           <div className="lg:col-span-2">
             <Logo />
-            <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/65">
-              Информационный сервис поиска лекарств и отправки запросов в Кыргызстане. Не является аптекой, не продаёт
-              препараты, не назначает лечение. Наличие подтверждается только аптекой. Перед приёмом лекарств
-              проконсультируйтесь с врачом.
+            <p className="mt-4 max-w-md text-sm leading-relaxed text-white/65">
+              Информационный сервис поиска лекарств и отправки запросов в Кыргызстане.
+              <br />
+              Не является аптекой, не продаёт препараты, не назначает лечение.
+              <br />
+              Наличие подтверждается только аптекой.
+              <br />
+              Перед приёмом лекарств проконсультируйтесь с врачом.
             </p>
           </div>
           <div>
@@ -195,7 +191,7 @@ function Footer() {
         </div>
       </Container>
       <div className="relative select-none overflow-hidden" aria-hidden="true">
-        <p className="translate-y-[18%] text-center font-display text-[22vw] font-bold leading-none tracking-tighter text-white/[0.04]">
+        <p className="translate-y-[18%] whitespace-nowrap text-center font-display text-[16vw] font-bold leading-none tracking-tighter text-white/[0.04]">
           MediFlow
         </p>
       </div>

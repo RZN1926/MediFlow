@@ -404,3 +404,14 @@ def test_honeypot_rejected(client, admin_headers):
     assert client.get("/api/admin/requests", headers=admin_headers).json()["total"] == 0
     # пустая ловушка (так шлёт фронтенд) не мешает
     assert client.post("/api/requests", json={**REQ, "website": ""}).status_code == 201
+
+
+def test_dosage_forms(client, admin_headers):
+    assert client.get("/api/medicines/forms").json() == []
+    mk_med(client, admin_headers, name="А", dosage_form="Таблетки")
+    mk_med(client, admin_headers, name="Б", dosage_form="таблетки")
+    mk_med(client, admin_headers, name="В", dosage_form="сироп")
+    mk_med(client, admin_headers, name="Г", dosage_form=None)
+    r = client.get("/api/medicines/forms")
+    assert r.status_code == 200
+    assert r.json() == ["сироп", "Таблетки"]

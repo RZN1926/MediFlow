@@ -103,7 +103,8 @@ export default function ChatWidget() {
 
           <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto bg-[#f4f7f5] px-4 py-4" aria-live="polite">
             <p className="rounded-2xl bg-brand-50 px-3 py-2 text-xs leading-relaxed text-brand-900">
-              Я не врач и не даю медицинских советов, диагнозов и дозировок. Наличие в аптеках может быть устаревшим
+              Я не врач и не даю медицинских советов, диагнозов и дозировок.<br />
+              Наличие в аптеках может быть устаревшим
               или тестовым, уточняйте по телефону аптеки.
             </p>
 

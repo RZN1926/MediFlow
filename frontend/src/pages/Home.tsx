@@ -293,7 +293,8 @@ export default function Home() {
               <span className="font-display text-5xl font-bold text-brand-100">02</span>
               <h3 className="mt-3 font-display text-xl font-semibold text-ink-900">Проверьте наличие</h3>
               <p className="mt-2 text-sm leading-relaxed text-ink-600/80">
-                Аптеки, регион, адрес и дата последнего подтверждения. Устаревшие данные мы честно помечаем.
+                Аптеки, регион, адрес и дата последнего подтверждения.<br />
+                Устаревшие данные мы честно помечаем.
               </p>
               <div className="mt-5 flex flex-wrap gap-2">
                 <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800">● В наличии</span>
@@ -308,7 +309,8 @@ export default function Home() {
               <span className="font-display text-5xl font-bold text-white/20">03</span>
               <h3 className="mt-3 font-display text-xl font-semibold">Не нашли — оставьте запрос</h3>
               <p className="mt-2 text-sm leading-relaxed text-white/90">
-                Название, количество, регион и телефон. Диагноз и документы не нужны.
+                Название, количество, регион и телефон.<br />
+                Диагноз и документы не нужны.
               </p>
               <Link to="/request" className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-lime-glow">
                 Оставить запрос <ArrowIcon />
@@ -399,7 +401,7 @@ export default function Home() {
                 },
                 {
                   t: 'Без лишних данных',
-                  d: 'Для запроса нужен только телефон. Диагноз и рецепты не собираем.',
+                  d: 'Для запроса нужен только телефон.\nДиагноз и рецепты не собираем.',
                   icon: 'M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z',
                 },
                 {
@@ -424,7 +426,7 @@ export default function Home() {
                     </svg>
                   </span>
                   <h3 className="mt-4 font-display text-lg font-semibold text-ink-900">{f.t}</h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-ink-600/80">{f.d}</p>
+                  <p className="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-ink-600/80">{f.d}</p>
                 </div>
               ))}
             </div>
@@ -441,7 +443,8 @@ export default function Home() {
               <div>
                 <p className="text-xs font-bold uppercase tracking-[0.18em] text-ink-900/60">Студенческая программа</p>
                 <h2 className="mt-3 break-words font-display text-2xl font-semibold leading-tight text-ink-900 sm:text-4xl">
-                  Учитесь на фармацевта, медика или разработчика? Присоединяйтесь.
+                  Учитесь на фармацевта, медика или разработчика?<br />
+                  Присоединяйтесь.
                 </h2>
                 <p className="mt-3 max-w-lg text-ink-900/70">Практика на реальном проекте: проверка данных, аналитика, разработка и дизайн.</p>
               </div>

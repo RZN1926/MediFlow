@@ -220,7 +220,7 @@ export function Field({
           {error}
         </p>
       ) : (
-        hint && <p className="mt-2 text-sm text-ink-600/80">{hint}</p>
+        hint && <p className="mt-2 whitespace-pre-line text-sm text-ink-600/80">{hint}</p>
       )}
     </div>
   )
@@ -235,7 +235,7 @@ export function Eyebrow({ children, dark }: { children: ReactNode; dark?: boolea
   return (
     <p
       className={cx(
-        'inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-bold uppercase tracking-[0.18em]',
+        'inline-flex w-fit items-center gap-2 rounded-full px-3 py-1 text-xs font-bold uppercase tracking-[0.18em]',
         dark ? 'glass-dark text-brand-200' : 'bg-brand-50 text-brand-700 ring-1 ring-brand-100',
       )}
     >
@@ -284,7 +284,7 @@ export function PageHero({
         {crumbs && <Breadcrumbs items={crumbs} dark />}
         {eyebrow && <Eyebrow dark>{eyebrow}</Eyebrow>}
         <h1 className="mt-5 max-w-4xl break-words font-display text-[1.9rem] font-semibold leading-[1.1] sm:text-5xl">{title}</h1>
-        {subtitle && <p className="mt-5 max-w-2xl text-base text-white/70 sm:text-lg">{subtitle}</p>}
+        {subtitle && <p className="mt-5 max-w-2xl whitespace-pre-line text-base text-white/70 sm:text-lg">{subtitle}</p>}
         {children && <div className="mt-8">{children}</div>}
       </Container>
     </section>
