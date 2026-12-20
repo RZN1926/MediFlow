@@ -361,10 +361,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--report", help="Сохранить полный отчёт в CSV")
     args = ap.parse_args(argv)
 
-    from app.database import SessionLocal, engine
-    from app.models import Base
+    from app import migrate
+    from app.database import SessionLocal
 
-    Base.metadata.create_all(bind=engine)
+    migrate.upgrade()
     with open(args.file, encoding="utf-8-sig") as fh:
         text = fh.read()
     with SessionLocal() as db:

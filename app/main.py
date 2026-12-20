@@ -5,9 +5,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import func, select
 
 from app.config import get_settings
-from app.database import SessionLocal, engine
+from app.database import SessionLocal
 from app.enums import UserRole
-from app.models import Base, User
+from app.models import User
 from app.routers import admin, auth, availability, chat, medicines, pharmacies, requests, student_applications
 from app.security import hash_password
 
@@ -43,8 +43,7 @@ def ensure_admin() -> None:
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    # Для хакатона — create_all. Для продакшена подключить Alembic.
-    Base.metadata.create_all(bind=engine)
+    # Схему создают и обновляют миграции Alembic: python -m app.migrate (в Docker запускается перед uvicorn)
     ensure_admin()
     yield
 

@@ -10,9 +10,10 @@ from datetime import timedelta
 
 from sqlalchemy import delete, or_, select
 
-from app.database import SessionLocal, engine
+from app import migrate
+from app.database import SessionLocal
 from app.main import ensure_admin
-from app.models import Base, Inventory, Medicine, Pharmacy, utcnow
+from app.models import Inventory, Medicine, Pharmacy, utcnow
 
 NOTE = "Демонстрационные данные для хакатона. Не является реальной информацией о наличии."
 
@@ -70,7 +71,7 @@ def purge_demo(db) -> dict[str, int]:  # noqa: ANN001
 
 
 def run(reset: bool = False, purge: bool = False) -> None:
-    Base.metadata.create_all(bind=engine)
+    migrate.upgrade()
     ensure_admin()
     if purge:
         with SessionLocal() as db:
