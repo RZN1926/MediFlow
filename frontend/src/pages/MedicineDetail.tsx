@@ -21,6 +21,7 @@ import {
   Loading,
 } from '../components/ui'
 import { AVAILABILITY_LABEL, formatDateTime, formatRelative, STALE_DAYS } from '../lib/format'
+import { parseSourceNote } from '../lib/sourceNote'
 import { useAsync, useDocumentTitle } from '../lib/useAsync'
 
 function AvailabilityRow({ a, selected, onSelect }: { a: Availability; selected: boolean; onSelect: () => void }) {
@@ -175,13 +176,15 @@ export default function MedicineDetail() {
               <div className="relative rounded-5xl bg-white p-7 text-ink-900">
                 <h2 className="font-display text-xl font-semibold">{hasFreshStock ? 'Нет подходящей аптеки?' : 'Не нашли в наличии?'}</h2>
                 <p className="mt-2 text-sm leading-relaxed text-ink-600/75">
-                  Отправьте запрос — укажите количество, регион и телефон. Мы постараемся найти предложение и свяжемся с вами.
+                  Отправьте запрос — укажите количество, регион и телефон.<br />
+                  Мы постараемся найти предложение и свяжемся с вами.
                 </p>
                 <Link to={requestLink} className={cx(buttonClass('primary', 'lg'), 'mt-5 w-full')}>
                   Запросить этот препарат <ArrowIcon />
                 </Link>
                 <p className="mt-4 text-xs leading-relaxed text-ink-600/80">
-                  Наличие подтверждается аптекой. Записи старше {STALE_DAYS} дн. помечаются «Требует повторной проверки» и не
+                  Наличие подтверждается аптекой.<br />
+                  Записи старше {STALE_DAYS} дн. помечаются «Требует повторной проверки» и не
                   считаются наличием.
                 </p>
               </div>
@@ -204,7 +207,7 @@ export default function MedicineDetail() {
               <div className="rounded-4xl border border-ink-900/[0.06] bg-white p-7">
                 <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-ink-600/80">Статус регистрации</h2>
                 <p className="mt-3 font-display text-lg font-semibold text-ink-900">{m.registration_status}</p>
-                <p className="mt-2 text-xs text-ink-600/80">Источник: {m.source_note}</p>
+                <SourceNote note={m.source_note} />
               </div>
             )}
           </div>
@@ -224,7 +227,7 @@ export default function MedicineDetail() {
               <label htmlFor="region-filter" className="sr-only">
                 Регион
               </label>
-              <select id="region-filter" value={region} onChange={(e) => setRegion(e.target.value)} className={inputClass()}>
+              <select id="region-filter" value={region} onChange={(e) => setRegion(e.target.value)} className={cx(inputClass(), 'select-chevron')}>
                 <option value="">Все регионы</option>
                 {(region && !regions.includes(region) ? [region, ...regions] : regions).map((r) => (
                   <option key={r} value={r}>
@@ -278,10 +281,33 @@ export default function MedicineDetail() {
       </section>
 
         <p className="mt-12 rounded-3xl bg-amber-50 p-5 text-sm text-amber-950 ring-1 ring-amber-200">
-          Информация носит справочный характер и не является назначением лечения. Перед применением проконсультируйтесь с
+          Информация носит справочный характер и не является назначением лечения.<br />
+          Перед применением проконсультируйтесь с
           врачом.
         </p>
       </Container>
     </>
+  )
+}
+
+function SourceNote({ note }: { note: string }) {
+  const { before, label, url, after } = parseSourceNote(note)
+  return (
+    <p className="mt-2 text-xs leading-relaxed text-ink-600/80">
+      Источник: {before}
+      {url ? (
+        <a
+          href={url}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="font-semibold text-brand-700 underline decoration-brand-700/30 underline-offset-2 transition hover:decoration-current"
+        >
+          {label}
+        </a>
+      ) : (
+        label
+      )}
+      {after}
+    </p>
   )
 }

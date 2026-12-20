@@ -1,6 +1,6 @@
-import { useMemo, type CSSProperties } from 'react'
+import type { CSSProperties } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { api, fetchAllMedicines } from '../api/api'
+import { api } from '../api/api'
 import MedicineCard from '../components/MedicineCard'
 import SearchBar from '../components/SearchBar'
 import { ArrowIcon, buttonClass, Container, cx, EmptyState, ErrorState, PageHero, Skeleton } from '../components/ui'
@@ -23,13 +23,7 @@ export default function Catalog() {
 
   const regions = useAsync(() => api.regions(), [])
 
-  // Варианты формы выпуска берём из самого каталога
-  const all = useAsync(fetchAllMedicines, [])
-  const forms = useMemo(() => {
-    const set = new Set<string>()
-    all.data?.forEach((m) => m.dosage_form && set.add(m.dosage_form))
-    return [...set].sort((a, b) => a.localeCompare(b, 'ru'))
-  }, [all.data])
+  const forms = useAsync(() => api.dosageForms(), [])
 
   const update = (next: Record<string, string | number | null>) => {
     const p = new URLSearchParams(params)
@@ -51,53 +45,31 @@ export default function Catalog() {
             Каталог <span className="text-gradient">лекарств</span>
           </>
         }
-        subtitle="Поиск по названию или действующему веществу. «В наличии» показывается только при свежем подтверждении аптеки."
+        subtitle={"Поиск по названию или действующему веществу.\n«В наличии» показывается только при свежем подтверждении аптеки."}
       >
         <div className="max-w-2xl">
           <SearchBar initial={q} size="lg" dark onSubmit={(value) => update({ q: value, page: 1 })} />
         </div>
-        <div className="mt-6 flex flex-wrap items-center gap-2">
+        <div className="mt-6 flex flex-wrap items-center gap-3">
           {regions.data && regions.data.length > 0 && (
-            <>
-              <label htmlFor="catalog-region" className="sr-only">
-                Регион
-              </label>
-              <select
-                id="catalog-region"
-                value={region}
-                onChange={(e) => update({ region: e.target.value, page: 1 })}
-                className={cx(
-                  'w-auto rounded-full border bg-transparent py-2 pl-4 pr-9 text-sm font-semibold outline-none transition focus-visible:ring-2 focus-visible:ring-lime-glow',
-                  region ? 'border-lime-glow text-lime-glow' : 'border-white/15 text-white/70 hover:border-white/40 hover:text-white',
-                )}
-              >
-                <option value="" className="text-ink-900">
-                  Все регионы
-                </option>
-                {(region && !regions.data.includes(region) ? [region, ...regions.data] : regions.data).map((r) => (
-                  <option key={r} value={r} className="text-ink-900">
-                    {r}
-                  </option>
-                ))}
-              </select>
-            </>
+            <FilterSelect
+              id="catalog-region"
+              label="Регион"
+              value={region}
+              allLabel="Все регионы"
+              options={region && !regions.data.includes(region) ? [region, ...regions.data] : regions.data}
+              onChange={(v) => update({ region: v, page: 1 })}
+            />
           )}
-          {forms.length > 0 && (
-            <div className="flex flex-wrap gap-2" role="group" aria-label="Форма выпуска">
-              {[{ v: '', l: 'Все формы' }, ...forms.map((f) => ({ v: f, l: f }))].map((o) => (
-                <button
-                  key={o.v || 'all'}
-                  onClick={() => update({ form: o.v, page: 1 })}
-                  aria-pressed={form === o.v}
-                  className={cx(
-                    'rounded-full px-4 py-2 text-sm font-semibold transition',
-                    form === o.v ? 'bg-lime-glow text-ink-900' : 'border border-white/15 text-white/70 hover:border-white/40 hover:text-white',
-                  )}
-                >
-                  {o.l}
-                </button>
-              ))}
-            </div>
+          {forms.data && forms.data.length > 0 && (
+            <FilterSelect
+              id="catalog-form"
+              label="Форма выпуска"
+              value={form}
+              allLabel="Все формы выпуска"
+              options={form && !forms.data.some((f) => f.toLowerCase() === form.toLowerCase()) ? [form, ...forms.data] : forms.data}
+              onChange={(v) => update({ form: v, page: 1 })}
+            />
           )}
         </div>
       </PageHero>
@@ -195,5 +167,60 @@ export default function Catalog() {
         )}
       </Container>
     </>
+  )
+}
+
+function FilterSelect({
+  id,
+  label,
+  value,
+  allLabel,
+  options,
+  onChange,
+}: {
+  id: string
+  label: string
+  value: string
+  allLabel: string
+  options: string[]
+  onChange: (value: string) => void
+}) {
+  const active = value !== ''
+  return (
+    <div className="relative w-full sm:w-auto">
+      <label htmlFor={id} className="sr-only">
+        {label}
+      </label>
+      <select
+        id={id}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className={cx(
+          'w-full max-w-full cursor-pointer appearance-none truncate rounded-full border bg-white/5 py-2.5 pl-5 pr-11 text-sm font-semibold outline-none transition focus-visible:ring-2 focus-visible:ring-lime-glow sm:w-auto sm:max-w-xs',
+          active ? 'border-lime-glow text-lime-glow' : 'border-white/15 text-white/80 hover:border-white/40 hover:text-white',
+        )}
+      >
+        <option value="" className="bg-white text-ink-900">
+          {allLabel}
+        </option>
+        {options.map((o) => (
+          <option key={o} value={o} className="bg-white text-ink-900">
+            {o}
+          </option>
+        ))}
+      </select>
+      <svg
+        viewBox="0 0 20 20"
+        className={cx('pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2', active ? 'text-lime-glow' : 'text-white/70')}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M5 7.5l5 5 5-5" />
+      </svg>
+    </div>
   )
 }

@@ -44,6 +44,8 @@ export const api = {
   searchMedicines: (q: string, limit = 8) =>
     http.get<Medicine[]>('/api/medicines/search', { params: { q, limit } }).then((r) => r.data),
 
+  dosageForms: () => http.get<string[]>('/api/medicines/forms').then((r) => r.data),
+
   medicine: (id: number) => http.get<Medicine>(`/api/medicines/${id}`).then((r) => r.data),
 
   chatStatus: () => http.get<{ enabled: boolean }>('/api/chat/status').then((r) => r.data),

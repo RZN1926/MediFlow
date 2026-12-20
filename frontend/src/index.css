@@ -145,6 +145,17 @@ body {
   mask-image: linear-gradient(90deg, transparent, black 10%, black 90%, transparent);
 }
 
+/* Аккуратная стрелка для выпадающих списков вместо системной */
+@utility select-chevron {
+  appearance: none;
+  cursor: pointer;
+  padding-right: 2.75rem !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%234b6b63' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 7.5l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  background-size: 1rem;
+}
+
 /* Появление при прокрутке (см. useReveal) */
 .reveal {
   opacity: 0;
@@ -304,3 +315,27 @@ body {
   background: var(--color-ink-800);
   color: #eef7f4;
 }
+.dark .select-chevron {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23a9c7bf' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 7.5l5 5 5-5'/%3E%3C/svg%3E");
+}
+
+/* нейтральные бейджи и пилюли (slate/sky/violet) */
+.dark .bg-slate-100 { background-color: rgb(255 255 255 / 0.08); }
+.dark .text-slate-600,
+.dark .text-slate-700 { color: rgb(205 228 221 / 0.85); }
+.dark .ring-slate-200 { --tw-ring-color: rgb(255 255 255 / 0.14); }
+.dark .bg-slate-400 { background-color: rgb(205 228 221 / 0.55); }
+.dark .bg-sky-100 { background-color: rgb(56 189 248 / 0.16); }
+.dark .text-sky-900 { color: #bae6fd; }
+.dark .bg-violet-100 { background-color: rgb(167 139 250 / 0.16); }
+.dark .text-violet-900 { color: #ddd6fe; }
+.dark .bg-emerald-100 { background-color: rgb(16 185 132 / 0.2); }
+.dark .text-emerald-900 { color: var(--color-brand-200); }
+.dark .bg-rose-100 { background-color: rgb(244 63 94 / 0.16); }
+.dark .ring-emerald-200 { --tw-ring-color: rgb(52 211 159 / 0.35); }
+.dark .ring-rose-200 { --tw-ring-color: rgb(244 63 94 / 0.35); }
+.dark .ring-amber-300 { --tw-ring-color: rgb(245 158 11 / 0.45); }
+
+/* тёмный текст на янтарных плашках */
+.dark .text-amber-950\/80 { color: rgb(253 230 138 / 0.85); }
+.dark .text-amber-800 { color: #fcd34d; }

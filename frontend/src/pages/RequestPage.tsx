@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { api } from '../api/api'
 import { toApiError } from '../api/client'
 import type { Medicine, RequestCreated } from '../api/types'
-import { Alert, ArrowIcon, Aurora, Button, buttonClass, Container, DemoBadge, Field, inputClass, PageHero, SuccessMark } from '../components/ui'
+import { Alert, ArrowIcon, Aurora, Button, buttonClass, Container, cx, DemoBadge, Field, inputClass, PageHero, SuccessMark } from '../components/ui'
 import { formatDateTime, medicineSubtitle, validateLocalPhone } from '../lib/format'
 import { useAsync, useDebounced, useDocumentTitle } from '../lib/useAsync'
 import PhoneInput from '../components/PhoneInput'
@@ -237,7 +237,7 @@ export default function RequestPage() {
           htmlFor="f-medicine_name"
           required
           error={errors.medicine_name ?? errors.medicine_id}
-          hint="Название или действующее вещество. Можно указать препарат, которого нет в каталоге."
+          hint={"Название или действующее вещество.\nМожно указать препарат, которого нет в каталоге."}
         >
           {form.medicine_id !== null ? (
             <div className="flex items-center justify-between gap-3 rounded-2xl border border-brand-200 bg-brand-50 px-4 py-3">
@@ -322,7 +322,7 @@ export default function RequestPage() {
               value={form.region}
               onChange={(e) => set('region', e.target.value)}
               aria-invalid={!!errors.region}
-              className={inputClass(!!errors.region)}
+              className={cx(inputClass(!!errors.region), 'select-chevron')}
               disabled={regions.loading}
             >
               <option value="">{regions.loading ? 'Загрузка…' : 'Выберите регион'}</option>

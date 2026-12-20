@@ -30,7 +30,7 @@ export default function Pharmacies() {
           Аптеки <span className="text-gradient">на карте</span>
         </>
       }
-      subtitle="Список аптек и их расположение. На карте — только аптеки с корректными координатами."
+      subtitle={"Список аптек и их расположение.\nНа карте — только аптеки с корректными координатами."}
     >
       <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Регион">
         {['', ...(regions.data ?? [])].map((r) => (
@@ -62,7 +62,8 @@ export default function Pharmacies() {
       {hasDemo && (
         <div className="mb-5">
           <Alert tone="warning">
-            Аптеки с пометкой <strong>ДЕМО</strong> — вымышленные и добавлены для демонстрации. Они не продают указанные
+            Аптеки с пометкой <strong>ДЕМО</strong> — вымышленные и добавлены для демонстрации.<br />
+            Они не продают указанные
             препараты.
           </Alert>
         </div>

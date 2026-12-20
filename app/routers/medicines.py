@@ -77,7 +77,19 @@ def list_medicines(
     return Page(items=[medicine_to_out(m, stale_days, region) for m in rows], total=total, page=page, page_size=page_size)
 
 
-# ВАЖНО: /search объявлен до /{medicine_id}
+@router.get("/forms", response_model=list[str], summary="Формы выпуска для фильтра каталога")
+def list_dosage_forms(db: Session = Depends(get_db)):
+    """Уникальные формы выпуска без учёта регистра (фильтр каталога сравнивает их так же)."""
+    seen: dict[str, str] = {}
+    forms = select(Medicine.dosage_form).where(Medicine.dosage_form.is_not(None)).distinct().order_by(Medicine.dosage_form)
+    for form in db.scalars(forms):
+        clean = form.strip()
+        if clean:
+            seen.setdefault(clean.lower(), clean)
+    return sorted(seen.values(), key=lambda f: f.lower())
+
+
+# ВАЖНО: /search объявлен до /{medicine_id} и /forms
 @router.get("/search", response_model=list[MedicineOut], summary="Поиск по названию или действующему веществу")
 def search_medicines(
     q: str = Query(min_length=1, max_length=100),
