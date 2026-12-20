@@ -167,10 +167,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--dry-run", action="store_true", help="Только скачать и показать, в базу не писать")
     args = ap.parse_args(argv)
 
-    from app.database import SessionLocal, engine
-    from app.models import Base
+    from app import migrate
+    from app.database import SessionLocal
 
-    Base.metadata.create_all(bind=engine)
+    migrate.upgrade()
     totals = {"created": 0, "updated": 0, "duplicates": 0, "invalid": 0}
     statuses: Counter = Counter()
     seen = 0

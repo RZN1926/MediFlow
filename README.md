@@ -24,6 +24,7 @@ MediFlow (проект Medicine Access) помогает найти лекарс
 
 ```
 app/          бэкенд (FastAPI): routers/, importers/, chat/ (ИИ-ассистент), ratelimit.py, config.py
+migrations/   миграции базы (Alembic), alembic.ini в корне
 tests/        автотесты бэкенда (pytest)
 frontend/     фронтенд (React + Vite), собирается в nginx-контейнер
 templates/    шаблоны CSV для импорта аптек и наличия
@@ -50,6 +51,7 @@ docker compose exec api python -m app.seed      # демо-данные (по ж
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env        # для SQLite: DATABASE_URL=sqlite:///./medicine_access.db
+python -m app.migrate       # создать или обновить таблицы (миграции Alembic)
 uvicorn app.main:app --reload
 python -m app.seed          # демо-данные; --reset пересоздаёт их
 ```
@@ -210,16 +212,25 @@ docker compose exec api python -m app.importers.inventory_csv availability avail
 - Бэкапы: ночной `pg_dump` по cron в `~/backups` на сервере. Периодически скачивайте свежий дамп к себе.
 - `ENVIRONMENT=production` отключает Swagger и OpenAPI-схему.
 
-### Обновление существующей базы
-Новые колонки в уже созданные таблицы сами не добавятся (нет Alembic). Либо `docker compose down -v` (сотрёт данные) и поднять заново, либо:
-```sql
-ALTER TABLE medicines ADD COLUMN manufacturer VARCHAR(300);
-ALTER TABLE medicines ADD COLUMN registration_number VARCHAR(100);
-ALTER TABLE medicines ADD COLUMN registry_key VARCHAR(40) UNIQUE;
-CREATE INDEX ix_medicines_registration_number ON medicines (registration_number);
-ALTER TABLE inventory ADD COLUMN source VARCHAR(200);
-```
-Выполнить: `docker compose exec db psql -U medicine -d medicine_access -c "<команда>"`.
+### Миграции базы (Alembic)
+Схему базы ведут миграции в `migrations/versions/`. Контейнер `api` при каждом старте сначала выполняет `python -m app.migrate` (применяет новые миграции), затем запускает uvicorn; если миграция упала, API не стартует, а в `docker compose logs api` видна ошибка. Отдельных команд при деплое не нужно.
+
+- **База, созданная до Alembic** (через `create_all`): при первом старте помечается начальной ревизией `0001` без изменений таблиц и данных. Если в ней не хватает колонок из старых обновлений (`manufacturer`, `registration_number`, `registry_key` у `medicines`, `source` у `inventory`), в логе `api` будет предупреждение «Схема базы расходится с моделями». Тогда добавьте их вручную, как раньше:
+  ```sql
+  ALTER TABLE medicines ADD COLUMN manufacturer VARCHAR(300);
+  ALTER TABLE medicines ADD COLUMN registration_number VARCHAR(100);
+  ALTER TABLE medicines ADD COLUMN registry_key VARCHAR(40) UNIQUE;
+  CREATE INDEX ix_medicines_registration_number ON medicines (registration_number);
+  ALTER TABLE inventory ADD COLUMN source VARCHAR(200);
+  ```
+  Выполнить: `docker compose exec db psql -U medicine -d medicine_access -c "<команда>"`.
+- **Изменили модели** в `app/models.py`: создайте миграцию и проверьте сгенерированный файл (переименования колонок Alembic видит как удаление и добавление):
+  ```bash
+  alembic revision --autogenerate -m "add pharmacy email"   # нужна запущенная база с текущей схемой
+  alembic upgrade head                                     # применить локально
+  alembic downgrade -1                                     # откатить последнюю
+  ```
+- `tests/test_migrations.py` проверяет миграции на SQLite; с `TEST_POSTGRES_URL=postgresql+psycopg://...` (пустая тестовая база) ещё и на PostgreSQL.
 
 ## Особенности API (для фронтенда)
 
@@ -240,8 +251,7 @@ ALTER TABLE inventory ADD COLUMN source VARCHAR(200);
 AC-02…AC-08 покрыты автотестами в `tests/test_api.py`; AC-10: поле `is_demo` и плашки в интерфейсе; AC-01, AC-09: на стороне фронтенда. Остальные тесты: админка и защита входа, защита запросов от спама, ИИ-ассистент (`tests/test_chat.py`).
 
 ## Известные ограничения MVP
-- Таблицы создаются через `create_all`; для долгой эксплуатации подключить Alembic.
-- Rate limiting (логин, чат ассистента, `POST /api/requests`) хранится в памяти процесса: при нескольких воркерах или репликах нужен общий стор (Redis) или лимит на Caddy/nginx.
+- Rate limiting есть на логин и на чат ассистента (в памяти процесса). На `POST /api/requests` (защита от спама) его пока нет: добавить на Caddy/nginx или через slowapi.
 - Нет политики хранения и удаления персональных данных (телефоны в запросах): нужен срок хранения и процедура удаления (ТЗ §8).
 - Кабинет аптеки и регистрация пациентов не реализованы (роли `pharmacy`/`patient` заложены в модель).
 - Кыргызский язык интерфейса пока не добавлен (в ТЗ «желательно»).
